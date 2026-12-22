@@ -55,7 +55,7 @@ class TileDeckRepository(private val context: Context) {
     fun exportBackupJson(): String = TileDeckJsonCodec.encode(_state.value)
 
     fun importBackupJson(json: String): Result<Unit> = runCatching {
-        val decoded = TileDeckJsonCodec.decode(json)
+        val decoded = TileDeckJsonCodec.decode(json, strict = true)
         updateState { decoded }
     }
 

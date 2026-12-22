@@ -77,9 +77,15 @@ object TileDeckJsonCodec {
         return root.toString(2)
     }
 
-    fun decode(json: String): TileDeckState {
+    fun decode(json: String, strict: Boolean = false): TileDeckState {
         val fallback = DefaultDeckFactory.create()
         val root = JSONObject(json)
+
+        if (strict) {
+            require(root.has("version") && root.has("tiles") && root.has("innerConfig")) {
+                "Файл не является резервной копией TileDeck"
+            }
+        }
 
         val tiles = mutableListOf<TileItem>()
         val tilesArr = root.optJSONArray("tiles")
@@ -106,6 +112,9 @@ object TileDeckJsonCodec {
                     )
                 )
             }
+        }
+        if (strict) {
+            require(tiles.isNotEmpty()) { "В резервной копии отсутствуют плитки TileDeck" }
         }
         val finalTiles = tiles.ifEmpty { fallback.tiles }
 

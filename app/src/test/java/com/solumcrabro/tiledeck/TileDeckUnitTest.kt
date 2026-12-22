@@ -69,6 +69,11 @@ class TileDeckUnitTest {
         assertEquals("custom.dns.local", decoded.dnsConfig.activeHostname)
     }
 
+    @Test(expected = IllegalArgumentException::class)
+    fun strictDecodeRejectsUnrelatedJson() {
+        TileDeckJsonCodec.decode("""{"foo":"bar"}""", strict = true)
+    }
+
     @Test
     fun privateDnsCycleTransitionsCorrectly() {
         assertEquals(DnsMode.OPPORTUNISTIC, PrivateDnsController.nextMode(DnsMode.OFF))
