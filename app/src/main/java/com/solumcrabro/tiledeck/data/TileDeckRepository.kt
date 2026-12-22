@@ -14,12 +14,15 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 private val Context.tileDeckDataStore: DataStore<Preferences> by preferencesDataStore(name = "tile_deck_prefs")
 
 class TileDeckRepository(private val context: Context) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val saveMutex = Mutex()
     private val stateKey = stringPreferencesKey("tile_deck_state_json")
 
     private val _state = MutableStateFlow(DefaultDeckFactory.create())
@@ -40,9 +43,11 @@ class TileDeckRepository(private val context: Context) {
         val next = transform(_state.value)
         _state.value = next
         scope.launch {
-            val encoded = TileDeckJsonCodec.encode(next)
-            context.tileDeckDataStore.edit { prefs ->
-                prefs[stateKey] = encoded
+            saveMutex.withLock {
+                val encoded = TileDeckJsonCodec.encode(_state.value)
+                context.tileDeckDataStore.edit { prefs ->
+                    prefs[stateKey] = encoded
+                }
             }
         }
     }
