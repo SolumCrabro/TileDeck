@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_service_description">Отображает дополнительную шторку TileDeck (в том числе по второму свайпу на внешнем экране Xiaomi Mix Flip), исправляет долгое нажатие на Wi‑Fi/Bluetooth и выполняет снимок экрана.</string>
+    <string name="app_name">TileDeck</string>
+    <string name="tile_app_slot_1">Приложение 1</string>
+    <string name="tile_app_slot_2">Приложение 2</string>
+    <string name="tile_app_slot_3">Приложение 3</string>
+    <string name="tile_app_slot_4">Приложение 4</string>
+    <string name="tile_app_slot_5">Приложение 5</string>
+    <string name="tile_app_slot_6">Приложение 6</string>
+    <string name="tile_bluetooth_settings">Bluetooth устр.</string>
+    <string name="tile_brightness">Яркость</string>
+    <string name="tile_hotspot">Точка доступа</string>
+    <string name="tile_open_deck">Панель TileDeck</string>
+    <string name="tile_private_dns">Private DNS</string>
+    <string name="tile_screenshot">Снимок экрана</string>
+    <string name="tile_sound_mode">Режим звука</string>
+    <string name="tile_wifi_direct">Wi-Fi Direct</string>
+    <string name="tile_wifi_settings">Сеть Wi-Fi</string>
+    <style name="Theme.TileDeck" parent="android:Theme.Material.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#0D1017</item>
+    </style>
+</resources>

@@ -1,0 +1,545 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.solumcrabro.tiledeck"
+4    android:versionCode="1"
+5    android:versionName="1.0.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="26"
+8-->INJECTED
+9        android:targetSdkVersion="36" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+11-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:5:5-76
+11-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:5:22-73
+12    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+12-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:6:5-76
+12-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:6:22-73
+13    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+13-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:7:5-79
+13-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:7:22-76
+14    <uses-permission android:name="android.permission.BLUETOOTH" />
+14-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:8:5-68
+14-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:8:22-65
+15    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+15-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:9:5-74
+15-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:9:22-71
+16    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+16-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:10:5-76
+16-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:10:22-73
+17    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+17-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:11:5-78
+17-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:11:22-75
+18    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+18-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:12:5-77
+18-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:12:22-74
+19    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
+19-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:13:5-15:53
+19-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:14:9-61
+20    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
+20-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:16:5-18:47
+20-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:17:9-57
+21    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+21-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:19:5-21:47
+21-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:20:9-64
+22
+23    <permission
+23-->[androidx.core:core:1.17.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/f4be8a868fceb145c5f97929ee672e78/transformed/core-1.17.0/AndroidManifest.xml:22:5-24:47
+24        android:name="com.solumcrabro.tiledeck.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+24-->[androidx.core:core:1.17.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/f4be8a868fceb145c5f97929ee672e78/transformed/core-1.17.0/AndroidManifest.xml:23:9-81
+25        android:protectionLevel="signature" />
+25-->[androidx.core:core:1.17.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/f4be8a868fceb145c5f97929ee672e78/transformed/core-1.17.0/AndroidManifest.xml:24:9-44
+26
+27    <uses-permission android:name="com.solumcrabro.tiledeck.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+27-->[androidx.core:core:1.17.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/f4be8a868fceb145c5f97929ee672e78/transformed/core-1.17.0/AndroidManifest.xml:26:5-97
+27-->[androidx.core:core:1.17.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/f4be8a868fceb145c5f97929ee672e78/transformed/core-1.17.0/AndroidManifest.xml:26:22-94
+28    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+28-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/9.5.0/transforms/6c990b30622741c1ea44dc308b854500/transformed/provider-13.1.5/AndroidManifest.xml:8:5-78
+28-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/9.5.0/transforms/6c990b30622741c1ea44dc308b854500/transformed/provider-13.1.5/AndroidManifest.xml:8:22-75
+29
+30    <application
+30-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:23:5-246:19
+31        android:name="com.solumcrabro.tiledeck.TileDeckApp"
+31-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:24:9-36
+32        android:allowBackup="true"
+32-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:25:9-35
+33        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+33-->[androidx.core:core:1.17.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/f4be8a868fceb145c5f97929ee672e78/transformed/core-1.17.0/AndroidManifest.xml:28:18-86
+34        android:debuggable="true"
+35        android:extractNativeLibs="false"
+35-->INJECTED
+36        android:icon="@mipmap/ic_launcher"
+36-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:26:9-43
+37        android:label="@string/app_name"
+37-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:27:9-41
+38        android:roundIcon="@mipmap/ic_launcher_round"
+38-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:28:9-54
+39        android:supportsRtl="true"
+39-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:29:9-35
+40        android:theme="@style/Theme.TileDeck" >
+40-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:30:9-46
+41        <activity
+41-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:32:9-41:20
+42            android:name="com.solumcrabro.tiledeck.MainActivity"
+42-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:33:13-41
+43            android:exported="true"
+43-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:34:13-36
+44            android:resizeableActivity="true"
+44-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:35:13-46
+45            android:theme="@style/Theme.TileDeck" >
+45-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:36:13-50
+46            <intent-filter>
+46-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:37:13-40:29
+47                <action android:name="android.intent.action.MAIN" />
+47-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:38:17-69
+47-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:38:25-66
+48
+49                <category android:name="android.intent.category.LAUNCHER" />
+49-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:39:17-77
+49-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:39:27-74
+50            </intent-filter>
+51        </activity>
+52
+53        <!-- Shizuku content provider -->
+54        <provider
+54-->INJECTED
+55            android:name="rikka.shizuku.ShizukuProvider"
+55-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:45:13-57
+56            android:authorities="com.solumcrabro.tiledeck.shizuku"
+56-->INJECTED
+57            android:enabled="true"
+57-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:47:13-35
+58            android:exported="true"
+58-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:48:13-36
+59            android:multiprocess="false"
+59-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:49:13-41
+60            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+60-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:50:13-79
+61
+62        <!-- Accessibility service for extended Mix Flip cover/inner overlay & screenshot -->
+63        <service
+63-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:53:9-64:19
+64            android:name="com.solumcrabro.tiledeck.overlay.TileDeckAccessibilityService"
+64-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:54:13-65
+65            android:exported="true"
+65-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:55:13-36
+66            android:label="@string/app_name"
+66-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:56:13-45
+67            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE" >
+67-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:57:13-79
+68            <intent-filter>
+68-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:58:13-60:29
+69                <action android:name="android.accessibilityservice.AccessibilityService" />
+69-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:59:17-92
+69-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:59:25-89
+70            </intent-filter>
+71
+72            <meta-data
+72-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:61:13-63:72
+73                android:name="android.accessibilityservice"
+73-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:62:17-60
+74                android:resource="@xml/accessibility_service_config" />
+74-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:63:17-69
+75        </service>
+76
+77        <!-- Native Quick Settings tiles -->
+78        <service
+78-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:67:9-77:19
+79            android:name="com.solumcrabro.tiledeck.tiles.PrivateDnsTileService"
+79-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:68:13-56
+80            android:enabled="true"
+80-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:69:13-35
+81            android:exported="true"
+81-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:70:13-36
+82            android:icon="@drawable/ic_tile_dns"
+82-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:71:13-49
+83            android:label="@string/tile_private_dns"
+83-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:72:13-53
+84            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+84-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:73:13-77
+85            <intent-filter>
+85-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+86                <action android:name="android.service.quicksettings.action.QS_TILE" />
+86-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+86-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+87            </intent-filter>
+88        </service>
+89        <service
+89-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:79:9-89:19
+90            android:name="com.solumcrabro.tiledeck.tiles.WifiDirectTileService"
+90-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:80:13-56
+91            android:enabled="true"
+91-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:81:13-35
+92            android:exported="true"
+92-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:82:13-36
+93            android:icon="@drawable/ic_tile_wifi_direct"
+93-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:83:13-57
+94            android:label="@string/tile_wifi_direct"
+94-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:84:13-53
+95            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+95-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:85:13-77
+96            <intent-filter>
+96-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+97                <action android:name="android.service.quicksettings.action.QS_TILE" />
+97-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+97-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+98            </intent-filter>
+99        </service>
+100        <service
+100-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:91:9-101:19
+101            android:name="com.solumcrabro.tiledeck.tiles.OpenDeckTileService"
+101-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:92:13-54
+102            android:enabled="true"
+102-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:93:13-35
+103            android:exported="true"
+103-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:94:13-36
+104            android:icon="@drawable/ic_tile_deck"
+104-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:95:13-50
+105            android:label="@string/tile_open_deck"
+105-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:96:13-51
+106            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+106-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:97:13-77
+107            <intent-filter>
+107-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+108                <action android:name="android.service.quicksettings.action.QS_TILE" />
+108-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+108-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+109            </intent-filter>
+110        </service>
+111        <service
+111-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:103:9-113:19
+112            android:name="com.solumcrabro.tiledeck.tiles.HotspotTileService"
+112-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:104:13-53
+113            android:enabled="false"
+113-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:105:13-36
+114            android:exported="true"
+114-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:106:13-36
+115            android:icon="@drawable/ic_tile_hotspot"
+115-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:107:13-53
+116            android:label="@string/tile_hotspot"
+116-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:108:13-49
+117            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+117-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:109:13-77
+118            <intent-filter>
+118-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+119                <action android:name="android.service.quicksettings.action.QS_TILE" />
+119-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+119-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+120            </intent-filter>
+121        </service>
+122        <service
+122-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:115:9-125:19
+123            android:name="com.solumcrabro.tiledeck.tiles.BrightnessTileService"
+123-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:116:13-56
+124            android:enabled="false"
+124-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:117:13-36
+125            android:exported="true"
+125-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:118:13-36
+126            android:icon="@drawable/ic_tile_brightness"
+126-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:119:13-56
+127            android:label="@string/tile_brightness"
+127-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:120:13-52
+128            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+128-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:121:13-77
+129            <intent-filter>
+129-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+130                <action android:name="android.service.quicksettings.action.QS_TILE" />
+130-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+130-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+131            </intent-filter>
+132        </service>
+133        <service
+133-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:127:9-137:19
+134            android:name="com.solumcrabro.tiledeck.tiles.ScreenshotTileService"
+134-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:128:13-56
+135            android:enabled="false"
+135-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:129:13-36
+136            android:exported="true"
+136-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:130:13-36
+137            android:icon="@drawable/ic_tile_screenshot"
+137-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:131:13-56
+138            android:label="@string/tile_screenshot"
+138-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:132:13-52
+139            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+139-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:133:13-77
+140            <intent-filter>
+140-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+141                <action android:name="android.service.quicksettings.action.QS_TILE" />
+141-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+141-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+142            </intent-filter>
+143        </service>
+144        <service
+144-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:139:9-149:19
+145            android:name="com.solumcrabro.tiledeck.tiles.WifiSettingsTileService"
+145-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:140:13-58
+146            android:enabled="false"
+146-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:141:13-36
+147            android:exported="true"
+147-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:142:13-36
+148            android:icon="@drawable/ic_tile_wifi"
+148-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:143:13-50
+149            android:label="@string/tile_wifi_settings"
+149-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:144:13-55
+150            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+150-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:145:13-77
+151            <intent-filter>
+151-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+152                <action android:name="android.service.quicksettings.action.QS_TILE" />
+152-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+152-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+153            </intent-filter>
+154        </service>
+155        <service
+155-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:151:9-161:19
+156            android:name="com.solumcrabro.tiledeck.tiles.BluetoothSettingsTileService"
+156-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:152:13-63
+157            android:enabled="false"
+157-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:153:13-36
+158            android:exported="true"
+158-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:154:13-36
+159            android:icon="@drawable/ic_tile_bluetooth"
+159-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:155:13-55
+160            android:label="@string/tile_bluetooth_settings"
+160-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:156:13-60
+161            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+161-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:157:13-77
+162            <intent-filter>
+162-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+163                <action android:name="android.service.quicksettings.action.QS_TILE" />
+163-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+163-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+164            </intent-filter>
+165        </service>
+166        <service
+166-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:163:9-173:19
+167            android:name="com.solumcrabro.tiledeck.tiles.SoundModeTileService"
+167-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:164:13-55
+168            android:enabled="false"
+168-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:165:13-36
+169            android:exported="true"
+169-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:166:13-36
+170            android:icon="@drawable/ic_tile_sound"
+170-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:167:13-51
+171            android:label="@string/tile_sound_mode"
+171-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:168:13-52
+172            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+172-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:169:13-77
+173            <intent-filter>
+173-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+174                <action android:name="android.service.quicksettings.action.QS_TILE" />
+174-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+174-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+175            </intent-filter>
+176        </service>
+177        <service
+177-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:175:9-185:19
+178            android:name="com.solumcrabro.tiledeck.tiles.AppSlot1TileService"
+178-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:176:13-54
+179            android:enabled="false"
+179-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:177:13-36
+180            android:exported="true"
+180-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:178:13-36
+181            android:icon="@drawable/ic_tile_app"
+181-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:179:13-49
+182            android:label="@string/tile_app_slot_1"
+182-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:180:13-52
+183            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+183-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:181:13-77
+184            <intent-filter>
+184-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+185                <action android:name="android.service.quicksettings.action.QS_TILE" />
+185-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+185-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+186            </intent-filter>
+187        </service>
+188        <service
+188-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:187:9-197:19
+189            android:name="com.solumcrabro.tiledeck.tiles.AppSlot2TileService"
+189-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:188:13-54
+190            android:enabled="false"
+190-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:189:13-36
+191            android:exported="true"
+191-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:190:13-36
+192            android:icon="@drawable/ic_tile_app"
+192-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:191:13-49
+193            android:label="@string/tile_app_slot_2"
+193-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:192:13-52
+194            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+194-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:193:13-77
+195            <intent-filter>
+195-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+196                <action android:name="android.service.quicksettings.action.QS_TILE" />
+196-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+196-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+197            </intent-filter>
+198        </service>
+199        <service
+199-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:199:9-209:19
+200            android:name="com.solumcrabro.tiledeck.tiles.AppSlot3TileService"
+200-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:200:13-54
+201            android:enabled="false"
+201-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:201:13-36
+202            android:exported="true"
+202-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:202:13-36
+203            android:icon="@drawable/ic_tile_app"
+203-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:203:13-49
+204            android:label="@string/tile_app_slot_3"
+204-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:204:13-52
+205            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+205-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:205:13-77
+206            <intent-filter>
+206-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+207                <action android:name="android.service.quicksettings.action.QS_TILE" />
+207-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+207-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+208            </intent-filter>
+209        </service>
+210        <service
+210-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:211:9-221:19
+211            android:name="com.solumcrabro.tiledeck.tiles.AppSlot4TileService"
+211-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:212:13-54
+212            android:enabled="false"
+212-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:213:13-36
+213            android:exported="true"
+213-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:214:13-36
+214            android:icon="@drawable/ic_tile_app"
+214-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:215:13-49
+215            android:label="@string/tile_app_slot_4"
+215-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:216:13-52
+216            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+216-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:217:13-77
+217            <intent-filter>
+217-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+218                <action android:name="android.service.quicksettings.action.QS_TILE" />
+218-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+218-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+219            </intent-filter>
+220        </service>
+221        <service
+221-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:223:9-233:19
+222            android:name="com.solumcrabro.tiledeck.tiles.AppSlot5TileService"
+222-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:224:13-54
+223            android:enabled="false"
+223-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:225:13-36
+224            android:exported="true"
+224-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:226:13-36
+225            android:icon="@drawable/ic_tile_app"
+225-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:227:13-49
+226            android:label="@string/tile_app_slot_5"
+226-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:228:13-52
+227            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+227-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:229:13-77
+228            <intent-filter>
+228-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+229                <action android:name="android.service.quicksettings.action.QS_TILE" />
+229-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+229-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+230            </intent-filter>
+231        </service>
+232        <service
+232-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:235:9-245:19
+233            android:name="com.solumcrabro.tiledeck.tiles.AppSlot6TileService"
+233-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:236:13-54
+234            android:enabled="false"
+234-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:237:13-36
+235            android:exported="true"
+235-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:238:13-36
+236            android:icon="@drawable/ic_tile_app"
+236-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:239:13-49
+237            android:label="@string/tile_app_slot_6"
+237-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:240:13-52
+238            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" >
+238-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:241:13-77
+239            <intent-filter>
+239-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:74:13-76:29
+240                <action android:name="android.service.quicksettings.action.QS_TILE" />
+240-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:17-87
+240-->/home/ubuntu/repos/TileDeck/app/src/main/AndroidManifest.xml:75:25-84
+241            </intent-filter>
+242        </service>
+243
+244        <activity
+244-->[androidx.compose.ui:ui-tooling-android:1.9.2] /home/ubuntu/.gradle/caches/9.5.0/transforms/756dc5460f8788b2b3660c5f8d32769b/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
+245            android:name="androidx.compose.ui.tooling.PreviewActivity"
+245-->[androidx.compose.ui:ui-tooling-android:1.9.2] /home/ubuntu/.gradle/caches/9.5.0/transforms/756dc5460f8788b2b3660c5f8d32769b/transformed/ui-tooling/AndroidManifest.xml:24:13-71
+246            android:exported="true" />
+246-->[androidx.compose.ui:ui-tooling-android:1.9.2] /home/ubuntu/.gradle/caches/9.5.0/transforms/756dc5460f8788b2b3660c5f8d32769b/transformed/ui-tooling/AndroidManifest.xml:25:13-36
+247
+248        <provider
+248-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+249            android:name="androidx.startup.InitializationProvider"
+249-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:25:13-67
+250            android:authorities="com.solumcrabro.tiledeck.androidx-startup"
+250-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:26:13-68
+251            android:exported="false" >
+251-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:27:13-37
+252            <meta-data
+252-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+253                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+253-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+254                android:value="androidx.startup" />
+254-->[androidx.emoji2:emoji2:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/b5a62e517e889a21c6a1b986cac9f46f/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+255            <meta-data
+255-->[androidx.lifecycle:lifecycle-process:2.10.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/36dd3e7589cafb37d024f02485e46289/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:29:13-31:52
+256                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+256-->[androidx.lifecycle:lifecycle-process:2.10.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/36dd3e7589cafb37d024f02485e46289/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:30:17-78
+257                android:value="androidx.startup" />
+257-->[androidx.lifecycle:lifecycle-process:2.10.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/36dd3e7589cafb37d024f02485e46289/transformed/lifecycle-process-2.10.0/AndroidManifest.xml:31:17-49
+258            <meta-data
+258-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+259                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+259-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+260                android:value="androidx.startup" />
+260-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+261        </provider>
+262
+263        <meta-data
+263-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/9.5.0/transforms/6c990b30622741c1ea44dc308b854500/transformed/provider-13.1.5/AndroidManifest.xml:11:9-13:36
+264            android:name="moe.shizuku.client.V3_SUPPORT"
+264-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/9.5.0/transforms/6c990b30622741c1ea44dc308b854500/transformed/provider-13.1.5/AndroidManifest.xml:12:13-57
+265            android:value="true" />
+265-->[dev.rikka.shizuku:provider:13.1.5] /home/ubuntu/.gradle/caches/9.5.0/transforms/6c990b30622741c1ea44dc308b854500/transformed/provider-13.1.5/AndroidManifest.xml:13:13-33
+266
+267        <receiver
+267-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+268            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+268-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+269            android:directBootAware="false"
+269-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+270            android:enabled="true"
+270-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+271            android:exported="true"
+271-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+272            android:permission="android.permission.DUMP" >
+272-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+273            <intent-filter>
+273-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+274                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+274-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+274-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+275            </intent-filter>
+276            <intent-filter>
+276-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+277                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+277-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+277-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+278            </intent-filter>
+279            <intent-filter>
+279-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+280                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+280-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+280-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+281            </intent-filter>
+282            <intent-filter>
+282-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+283                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+283-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+283-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/ubuntu/.gradle/caches/9.5.0/transforms/7328918d0865d385a2cef7d4e3f00469/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+284            </intent-filter>
+285        </receiver>
+286    </application>
+287
+288</manifest>

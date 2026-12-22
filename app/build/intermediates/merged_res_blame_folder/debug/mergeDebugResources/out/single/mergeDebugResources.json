@@ -1,0 +1,66 @@
+[
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_wifi_direct.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_wifi_direct.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_deck.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_deck.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_bluetooth.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_bluetooth.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_app.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_app.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_brightness.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_brightness.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_wifi.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_wifi.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_launcher_foreground.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_launcher_monochrome.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_launcher_monochrome.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_sound.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_sound.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_dns.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_dns.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/xml_accessibility_service_config.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/xml/accessibility_service_config.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_screenshot.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_screenshot.xml"
+    },
+    {
+        "merged": "com.solumcrabro.tiledeck.app-debug-42:/drawable_ic_tile_hotspot.xml.flat",
+        "source": "com.solumcrabro.tiledeck.app-main-44:/drawable/ic_tile_hotspot.xml"
+    }
+]

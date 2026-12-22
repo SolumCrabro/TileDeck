@@ -1,0 +1,82 @@
+package com.solumcrabro.tiledeck
+
+import com.solumcrabro.tiledeck.data.AccentPalette
+import com.solumcrabro.tiledeck.data.CoverTriggerMode
+import com.solumcrabro.tiledeck.data.DefaultDeckFactory
+import com.solumcrabro.tiledeck.data.DnsMode
+import com.solumcrabro.tiledeck.data.TileActionType
+import com.solumcrabro.tiledeck.data.TileDeckJsonCodec
+import com.solumcrabro.tiledeck.data.TileItem
+import com.solumcrabro.tiledeck.data.TileShape
+import com.solumcrabro.tiledeck.system.PrivateDnsController
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class TileDeckUnitTest {
+
+    @Test
+    fun defaultDeckHasValidInnerAndCoverProfiles() {
+        val state = DefaultDeckFactory.create()
+        val tileIds = state.tiles.map { it.id }.toSet()
+
+        assertTrue(state.innerConfig.activeTileIds.all { it in tileIds })
+        assertTrue(state.coverConfig.activeTileIds.all { it in tileIds })
+        assertTrue("tile_dns" in state.innerConfig.activeTileIds)
+        assertTrue("tile_wifi_direct" in state.innerConfig.activeTileIds)
+        assertTrue("tile_dns" in state.coverConfig.activeTileIds)
+        assertTrue("tile_wifi_direct" in state.coverConfig.activeTileIds)
+    }
+
+    @Test
+    fun jsonCodecRoundTripPreservesAllSettings() {
+        val base = DefaultDeckFactory.create()
+        val customApp = TileItem(
+            id = "tile_app_org_telegram_messenger",
+            title = "Telegram",
+            subtitle = "Запуск приложения",
+            actionType = TileActionType.APP_LAUNCH,
+            packageName = "org.telegram.messenger",
+            categoryId = "cat_connectivity",
+            appSlotIndex = 1
+        )
+        val modified = base.copy(
+            tiles = base.tiles + customApp,
+            appearance = base.appearance.copy(
+                tileShape = TileShape.CIRCLE,
+                glassOpacity = 0.78f,
+                accentPalette = AccentPalette.EMERALD
+            ),
+            coverSettings = base.coverSettings.copy(
+                triggerMode = CoverTriggerMode.DOUBLE_SWIPE_DOWN,
+                longPressOpensSettings = true
+            ),
+            dnsConfig = base.dnsConfig.copy(
+                hostnames = listOf("dns.adguard-dns.com", "custom.dns.local"),
+                selectedHostIndex = 1
+            )
+        )
+
+        val encoded = TileDeckJsonCodec.encode(modified)
+        val decoded = TileDeckJsonCodec.decode(encoded)
+
+        assertEquals(modified.tiles.size, decoded.tiles.size)
+        assertEquals(customApp, decoded.appTileForSlot(1))
+        assertEquals(TileShape.CIRCLE, decoded.appearance.tileShape)
+        assertEquals(AccentPalette.EMERALD, decoded.appearance.accentPalette)
+        assertEquals(0.78f, decoded.appearance.glassOpacity, 0.001f)
+        assertEquals(CoverTriggerMode.DOUBLE_SWIPE_DOWN, decoded.coverSettings.triggerMode)
+        assertEquals("custom.dns.local", decoded.dnsConfig.activeHostname)
+    }
+
+    @Test
+    fun privateDnsCycleTransitionsCorrectly() {
+        assertEquals(DnsMode.OPPORTUNISTIC, PrivateDnsController.nextMode(DnsMode.OFF))
+        assertEquals(DnsMode.HOSTNAME, PrivateDnsController.nextMode(DnsMode.OPPORTUNISTIC))
+        assertEquals(DnsMode.OFF, PrivateDnsController.nextMode(DnsMode.HOSTNAME))
+        assertEquals(DnsMode.OFF, DnsMode.fromSystemValue("off"))
+        assertEquals(DnsMode.HOSTNAME, DnsMode.fromSystemValue("hostname"))
+        assertEquals(DnsMode.OPPORTUNISTIC, DnsMode.fromSystemValue("opportunistic"))
+        assertEquals(DnsMode.OPPORTUNISTIC, DnsMode.fromSystemValue(null))
+    }
+}

@@ -1,0 +1,123 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="512"
+    android:viewportHeight="512">
+
+    <group
+        android:pivotX="256"
+        android:pivotY="256"
+        android:scaleX="0.72"
+        android:scaleY="0.72">
+
+        <!-- Back deck layer -->
+        <group
+            android:pivotX="270"
+            android:pivotY="246"
+            android:rotation="6">
+            <path
+                android:fillColor="#0DFFFFFF"
+                android:pathData="M164,84h212c30.9,0 56,25.1 56,56v212c0,30.9 -25.1,56 -56,56h-212c-30.9,0 -56,-25.1 -56,-56v-212c0,-30.9 25.1,-56 56,-56z"
+                android:strokeWidth="2"
+                android:strokeColor="#1AFFFFFF" />
+        </group>
+
+        <!-- Top-left white active tile -->
+        <path android:pathData="M134,106h74c21,0 38,17 38,38v64c0,21 -17,38 -38,38h-74c-21,0 -38,-17 -38,-38v-64c0,-21 17,-38 38,-38z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="246"
+                    android:endY="246"
+                    android:startX="96"
+                    android:startY="106"
+                    android:type="linear">
+                    <item android:color="#FFFFFFFF" android:offset="0.0" />
+                    <item android:color="#FFDCE4F0" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Toggle pill inside top-left tile -->
+        <path
+            android:fillColor="#291E6BFF"
+            android:pathData="M150,158h42c9.9,0 18,8.1 18,18s-8.1,18 -18,18h-42c-9.9,0 -18,-8.1 -18,-18s8.1,-18 18,-18z" />
+        <path
+            android:fillColor="#FF1E6BFF"
+            android:pathData="M192,162a14,14 0 1,0 0,28a14,14 0 1,0 0,-28z" />
+
+        <!-- Top-right glass tile with '+' -->
+        <path
+            android:pathData="M304,106h74c21,0 38,17 38,38v64c0,21 -17,38 -38,38h-74c-21,0 -38,-17 -38,-38v-64c0,-21 17,-38 38,-38z"
+            android:strokeWidth="2"
+            android:strokeColor="#2EFFFFFF">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="416"
+                    android:endY="246"
+                    android:startX="266"
+                    android:startY="106"
+                    android:type="linear">
+                    <item android:color="#2EFFFFFF" android:offset="0.0" />
+                    <item android:color="#0FFFFFFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:pathData="M341,154V198M319,176H363"
+            android:strokeWidth="11"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+
+        <!-- Bottom-left glass tile with green dot -->
+        <path
+            android:pathData="M134,266h74c21,0 38,17 38,38v64c0,21 -17,38 -38,38h-74c-21,0 -38,-17 -38,-38v-64c0,-21 17,-38 38,-38z"
+            android:strokeWidth="2"
+            android:strokeColor="#2EFFFFFF">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="246"
+                    android:endY="406"
+                    android:startX="96"
+                    android:startY="266"
+                    android:type="linear">
+                    <item android:color="#2EFFFFFF" android:offset="0.0" />
+                    <item android:color="#0FFFFFFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:pathData="M171,312a24,24 0 1,0 0,48a24,24 0 1,0 0,-48z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="195"
+                    android:endY="360"
+                    android:startX="147"
+                    android:startY="312"
+                    android:type="linear">
+                    <item android:color="#FF34D399" android:offset="0.0" />
+                    <item android:color="#FF059669" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+
+        <!-- Bottom-right active blue tile with dual-screen icon -->
+        <path android:pathData="M304,266h74c21,0 38,17 38,38v64c0,21 -17,38 -38,38h-74c-21,0 -38,-17 -38,-38v-64c0,-21 17,-38 38,-38z">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:endX="416"
+                    android:endY="406"
+                    android:startX="266"
+                    android:startY="266"
+                    android:type="linear">
+                    <item android:color="#FF4DA3FF" android:offset="0.0" />
+                    <item android:color="#FF1E6BFF" android:offset="1.0" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#59FFFFFF"
+            android:pathData="M320,308h20c6.6,0 12,5.4 12,12v20c0,6.6 -5.4,12 -12,12h-20c-6.6,0 -12,-5.4 -12,-12v-20c0,-6.6 5.4,-12 12,-12z" />
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M342,324h20c6.6,0 12,5.4 12,12v20c0,6.6 -5.4,12 -12,12h-20c-6.6,0 -12,-5.4 -12,-12v-20c0,-6.6 5.4,-12 12,-12z" />
+    </group>
+</vector>

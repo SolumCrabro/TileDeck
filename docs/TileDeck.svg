@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Фон в стиле HyperOS (тёмный графит) -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E2430"/>
+      <stop offset="50%" stop-color="#141821"/>
+      <stop offset="100%" stop-color="#0D1017"/>
+    </linearGradient>
+
+    <!-- Мягкое синее свечение на фоне -->
+    <radialGradient id="glowBlue" cx="30%" cy="25%" r="60%">
+      <stop offset="0%" stop-color="#2979FF" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#2979FF" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Мягкое фиолетовое свечение -->
+    <radialGradient id="glowPurple" cx="80%" cy="80%" r="55%">
+      <stop offset="0%" stop-color="#6C5CE7" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#6C5CE7" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Активная синяя плитка -->
+    <linearGradient id="activeBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4DA3FF"/>
+      <stop offset="100%" stop-color="#1E6BFF"/>
+    </linearGradient>
+
+    <!-- Белая активная плитка (как Wi-Fi в шторке) -->
+    <linearGradient id="activeWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#DCE4F0"/>
+    </linearGradient>
+
+    <!-- Матовая тёмная плитка (glassmorphism) -->
+    <linearGradient id="glassTile" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+    </linearGradient>
+
+    <!-- Зелёный акцент (как мобильный интернет) -->
+    <linearGradient id="accentGreen" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+
+    <!-- Тень для плиток -->
+    <filter id="tileShadow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <!-- Основа (сквиркл) -->
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#glowBlue)"/>
+  <rect x="0" y="0" width="512" height="512" rx="116" fill="url(#glowPurple)"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="114.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="3"/>
+
+  <!-- Задний слой «колоды» (отсылка к Deck и двум экранам) -->
+  <rect x="108" y="84" width="324" height="324" rx="56" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2" transform="rotate(6 270 246)"/>
+
+  <!-- Основная сетка плиток -->
+  <g filter="url(#tileShadow)">
+    <!-- Левая верхняя плитка (белая активная с синим акцентом) -->
+    <rect x="96" y="106" width="150" height="140" rx="38" fill="url(#activeWhite)"/>
+    <!-- Иконка слайдера/переключателя внутри -->
+    <rect x="132" y="158" width="78" height="36" rx="18" fill="#1E6BFF" fill-opacity="0.16"/>
+    <circle cx="192" cy="176" r="14" fill="#1E6BFF"/>
+
+    <!-- Правая верхняя плитка (матовое стекло + кнопка добавления «+») -->
+    <rect x="266" y="106" width="150" height="140" rx="38" fill="url(#glassTile)" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+    <path d="M341 154 V198 M319 176 H363" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+
+    <!-- Левая нижняя плитка (матовое стекло + зелёный индикатор/акцент) -->
+    <rect x="96" y="266" width="150" height="140" rx="38" fill="url(#glassTile)" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+    <circle cx="171" cy="336" r="24" fill="url(#accentGreen)"/>
+
+    <!-- Правая нижняя плитка (активная синяя с символом слоёв/экранов) -->
+    <rect x="266" y="266" width="150" height="140" rx="38" fill="url(#activeBlue)"/>
+    <rect x="308" y="308" width="44" height="44" rx="12" fill="#FFFFFF" fill-opacity="0.35"/>
+    <rect x="330" y="324" width="44" height="44" rx="12" fill="#FFFFFF"/>
+  </g>
+</svg>

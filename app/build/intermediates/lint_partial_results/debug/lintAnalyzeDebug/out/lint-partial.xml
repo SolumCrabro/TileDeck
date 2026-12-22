@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.3.0" type="partial_results">
+    <map id="UnsafeImplicitIntentLaunch">
+            <map id="actionsSent">
+                    <map id="android.settings.ACCESSIBILITY_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+                            line="52"
+                            column="22"
+                            startOffset="2060"
+                            endLine="52"
+                            endColumn="68"
+                            endOffset="2106"/>
+                    </map>
+                    <map id="android.settings.action.MANAGE_OVERLAY_PERMISSION (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+                            line="59"
+                            column="22"
+                            startOffset="2307"
+                            endLine="62"
+                            endColumn="10"
+                            endOffset="2435"/>
+                    </map>
+                    <map id="android.settings.action.MANAGE_WRITE_SETTINGS (used to start an activity)">
+                        <location id="0"
+                            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+                            line="69"
+                            column="22"
+                            startOffset="2634"
+                            endLine="72"
+                            endColumn="10"
+                            endOffset="2758"/>
+                    </map>
+            </map>
+    </map>
+    <map id="UnsafeIntentLaunch">
+            <map id="unprotected">
+                <entry
+                    name="com.solumcrabro.tiledeck.MainActivity"
+                    boolean="true"/>
+            </map>
+    </map>
+    <map id="UnusedResources">
+        <entry
+            name="model"
+            string="drawable[ic_tile_dns(U),ic_tile_wifi_direct(U),ic_tile_deck(U),ic_tile_hotspot(U),ic_tile_brightness(U),ic_tile_screenshot(U),ic_tile_wifi(U),ic_tile_bluetooth(U),ic_tile_sound(U),ic_tile_app(U),ic_launcher_background(U),ic_launcher_background_1(R),ic_launcher_background_2(R),ic_launcher_background_3(R),ic_launcher_foreground(U),ic_launcher_foreground_1(R),ic_launcher_foreground_2(R),ic_launcher_foreground_3(R),ic_launcher_foreground_4(R),ic_launcher_foreground_5(R),ic_launcher_monochrome(U)],mipmap[ic_launcher(U),ic_launcher_round(U)],string[app_name(U),tile_private_dns(U),tile_wifi_direct(U),tile_open_deck(U),tile_hotspot(U),tile_brightness(U),tile_screenshot(U),tile_wifi_settings(U),tile_bluetooth_settings(U),tile_sound_mode(U),tile_app_slot_1(U),tile_app_slot_2(U),tile_app_slot_3(U),tile_app_slot_4(U),tile_app_slot_5(U),tile_app_slot_6(U),accessibility_service_description(U)],style[Theme_TileDeck(U)],xml[accessibility_service_config(U)];a^b^c^d,e^f^10^11^12^13,15^a^e^14,16^a^e^14,29^27;;;"/>
+    </map>
+
+</incidents>

@@ -1,0 +1,481 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<incidents format="6" by="lint 9.3.0" type="incidents">
+
+    <incident
+        id="OldTargetApi"
+        severity="warning"
+        message="Not targeting the latest versions of Android; compatibility modes apply. Consider testing and updating this version. Consult the `android.os.Build.VERSION_CODES` javadoc for details.">
+        <fix-replace
+            description="Update targetSdkVersion to 37"
+            oldString="36"
+            replacement="37"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="16"
+            column="9"
+            startOffset="341"
+            endLine="16"
+            endColumn="23"
+            endOffset="355"/>
+    </incident>
+
+    <incident
+        id="AndroidGradlePluginVersion"
+        severity="warning"
+        message="A newer version of Gradle than 9.5.0 is available: 9.9.4">
+        <fix-replace
+            description="Update to 9.9.4"
+            oldString="9.5.0"
+            replacement="9.9.4"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/wrapper/gradle-wrapper.properties"
+            line="4"
+            column="17"
+            startOffset="111"
+            endLine="4"
+            endColumn="80"
+            endOffset="174"/>
+    </incident>
+
+    <incident
+        id="AndroidGradlePluginVersion"
+        severity="warning"
+        message="A newer version of com.android.application than 9.3.0 is available: 9.5.3. (There is also a newer version of 9.3.𝑥 available, if upgrading to 9.5.3 is difficult: 9.3.3)">
+        <fix-alternatives>
+            <fix-replace
+                description="Replace with 9.3.3"
+                family="Update versions"
+                robot="true"
+                independent="true"
+                oldString="9.3.0"
+                replacement="9.3.3"
+                priority="0"/>
+            <fix-replace
+                description="Replace with 9.5.3"
+                family="Update versions"
+                oldString="9.3.0"
+                replacement="9.5.3"
+                priority="0"/>
+        </fix-alternatives>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="2"
+            column="7"
+            startOffset="17"
+            endLine="2"
+            endColumn="14"
+            endOffset="24"/>
+        <map>
+            <entry
+                name="coordinate"
+                string="com.android.application"/>
+            <entry
+                name="revision"
+                string="9.5.3"/>
+        </map>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of `compileSdk` than 36 is available: 37">
+        <fix-replace
+            description="Set compileSdk to 37"
+            oldString="36"
+            replacement="37"
+            priority="0"/>
+        <location
+            file="${:app*projectDir}/build.gradle.kts"
+            line="10"
+            column="19"
+            startOffset="223"
+            endLine="10"
+            endColumn="30"
+            endOffset="234"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.20.0">
+        <fix-replace
+            description="Change to 1.20.0"
+            family="Update versions"
+            oldString="1.17.0"
+            replacement="1.20.0"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="4"
+            column="11"
+            startOffset="53"
+            endLine="4"
+            endColumn="19"
+            endOffset="61"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.10.0 is available: 2.11.1">
+        <fix-replace
+            description="Change to 2.11.1"
+            family="Update versions"
+            oldString="2.10.0"
+            replacement="2.11.1"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="7"
+            column="23"
+            startOffset="119"
+            endLine="7"
+            endColumn="31"
+            endOffset="127"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.4 is available: 2.11.1">
+        <fix-replace
+            description="Change to 2.11.1"
+            family="Update versions"
+            oldString="2.8.4"
+            replacement="2.11.1"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="8"
+            column="29"
+            startOffset="156"
+            endLine="8"
+            endColumn="36"
+            endOffset="163"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.activity:activity-compose than 1.12.0 is available: 1.13.1">
+        <fix-replace
+            description="Change to 1.13.1"
+            family="Update versions"
+            oldString="1.12.0"
+            replacement="1.13.1"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="9"
+            column="19"
+            startOffset="182"
+            endLine="9"
+            endColumn="27"
+            endOffset="190"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.compose:compose-bom than 2024.09.00 is available: 2026.12.00">
+        <fix-replace
+            description="Change to 2026.12.00"
+            family="Update versions"
+            oldString="2024.09.00"
+            replacement="2026.12.00"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="10"
+            column="14"
+            startOffset="204"
+            endLine="10"
+            endColumn="26"
+            endOffset="216"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.navigation:navigation-compose than 2.8.0 is available: 2.10.2">
+        <fix-replace
+            description="Change to 2.10.2"
+            family="Update versions"
+            oldString="2.8.0"
+            replacement="2.10.2"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="11"
+            column="21"
+            startOffset="237"
+            endLine="11"
+            endColumn="28"
+            endOffset="244"/>
+    </incident>
+
+    <incident
+        id="GradleDependency"
+        severity="warning"
+        message="A newer version of androidx.datastore:datastore-preferences than 1.1.1 is available: 1.3.0">
+        <fix-replace
+            description="Change to 1.3.0"
+            family="Update versions"
+            oldString="1.1.1"
+            replacement="1.3.0"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="12"
+            column="24"
+            startOffset="268"
+            endLine="12"
+            endColumn="31"
+            endOffset="275"/>
+    </incident>
+
+    <incident
+        id="NewerVersionAvailable"
+        severity="warning"
+        message="A newer version of org.jetbrains.kotlin.android than 2.2.10 is available: 2.5.0">
+        <fix-replace
+            description="Change to 2.5.0"
+            family="Update versions"
+            oldString="2.2.10"
+            replacement="2.5.0"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="3"
+            column="10"
+            startOffset="34"
+            endLine="3"
+            endColumn="18"
+            endOffset="42"/>
+    </incident>
+
+    <incident
+        id="NewerVersionAvailable"
+        severity="warning"
+        message="A newer version of org.jetbrains.kotlin.plugin.compose than 2.2.10 is available: 2.5.0">
+        <fix-replace
+            description="Change to 2.5.0"
+            family="Update versions"
+            oldString="2.2.10"
+            replacement="2.5.0"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="3"
+            column="10"
+            startOffset="34"
+            endLine="3"
+            endColumn="18"
+            endOffset="42"/>
+    </incident>
+
+    <incident
+        id="NewerVersionAvailable"
+        severity="warning"
+        message="A newer version of org.json:json than 20240303 is available: 20261213">
+        <fix-replace
+            description="Change to 20261213"
+            family="Update versions"
+            oldString="20240303"
+            replacement="20261213"
+            priority="0"/>
+        <location
+            file="$HOME/repos/TileDeck/gradle/libs.versions.toml"
+            line="6"
+            column="8"
+            startOffset="86"
+            endLine="6"
+            endColumn="18"
+            endOffset="96"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="Unnecessary; `SDK_INT` is always >= 26">
+        <fix-data conditional="true"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/WifiDirectHelper.kt"
+            line="48"
+            column="34"
+            startOffset="1825"
+            endLine="48"
+            endColumn="80"
+            endOffset="1871"/>
+    </incident>
+
+    <incident
+        id="ObsoleteSdkInt"
+        severity="warning"
+        message="This folder configuration (`v26`) is unnecessary; `minSdkVersion` is 26. Merge all the resources in this folder into `mipmap-anydpi`.">
+        <fix-data file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26" folderName="mipmap-anydpi" requiresApi="26"/>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*resDir*0}/mipmap-anydpi-v26"/>
+    </incident>
+
+    <incident
+        id="StaticFieldLeak"
+        severity="warning"
+        message="Do not place Android context classes in static fields (static reference to `TileDeckAccessibilityService` which has field `secondSwipeTriggerView` pointing to `View`); this is a memory leak">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/overlay/TileDeckAccessibilityService.kt"
+            line="292"
+            column="9"
+            startOffset="10796"
+            endLine="294"
+            endColumn="24"
+            endOffset="10888"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="Uri.parse(&quot;package:${context.packageName}&quot;)"
+            replacement="&quot;package:${context.packageName}&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+                startOffset="2382"
+                endOffset="2425"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+            line="61"
+            column="13"
+            startOffset="2382"
+            endLine="61"
+            endColumn="56"
+            endOffset="2425"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="Uri.parse(&quot;package:${context.packageName}&quot;)"
+            replacement="&quot;package:${context.packageName}&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+                startOffset="2705"
+                endOffset="2748"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/PermissionStatusChecker.kt"
+            line="71"
+            column="13"
+            startOffset="2705"
+            endLine="71"
+            endColumn="56"
+            endOffset="2748"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="Uri.parse(&quot;package:$pkg&quot;)"
+            replacement="&quot;package:$pkg&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/SystemActionExecutor.kt"
+                startOffset="12698"
+                endOffset="12723"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/SystemActionExecutor.kt"
+            line="274"
+            column="28"
+            startOffset="12698"
+            endLine="274"
+            endColumn="53"
+            endOffset="12723"/>
+    </incident>
+
+    <incident
+        id="UseKtx"
+        severity="warning"
+        message="Use the KTX extension function `String.toUri` instead?">
+        <fix-replace
+            description="Replace with the toUri extension function"
+            family="Replace with the toUri extension function"
+            robot="true"
+            independent="true"
+            oldString="Uri.parse(&quot;package:$pkg&quot;)"
+            replacement="&quot;package:$pkg&quot;.toUri()"
+            reformat="value"
+            imports="androidx.core.net.toUri"
+            priority="0">
+            <range
+                file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/SystemActionExecutor.kt"
+                startOffset="12698"
+                endOffset="12723"/>
+        </fix-replace>
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/system/SystemActionExecutor.kt"
+            line="274"
+            column="28"
+            startOffset="12698"
+            endLine="274"
+            endColumn="53"
+            endOffset="12723"/>
+    </incident>
+
+    <incident
+        id="ClickableViewAccessibility"
+        severity="warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/overlay/TileDeckAccessibilityService.kt"
+            line="164"
+            column="32"
+            startOffset="5960"
+            endLine="180"
+            endColumn="14"
+            endOffset="6599"/>
+    </incident>
+
+    <incident
+        id="ClickableViewAccessibility"
+        severity="warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected">
+        <location
+            file="${:app*debug*MAIN*sourceProvider*0*javaDir*0}/com/solumcrabro/tiledeck/overlay/TileDeckAccessibilityService.kt"
+            line="219"
+            column="32"
+            startOffset="8012"
+            endLine="237"
+            endColumn="14"
+            endOffset="8785"/>
+    </incident>
+
+</incidents>
