@@ -283,6 +283,9 @@ class TileDeckAccessibilityService : AccessibilityService() {
     }
 
     private fun createSafeDisplayContext(display: Display): Context {
+        if (display.displayId == Display.DEFAULT_DISPLAY || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return this
+        }
         return runCatching {
             createDisplayContext(display)
         }.getOrDefault(this)
