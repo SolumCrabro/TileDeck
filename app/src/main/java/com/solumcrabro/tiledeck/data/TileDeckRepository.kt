@@ -25,21 +25,32 @@ class TileDeckRepository(private val context: Context) {
     private val saveMutex = Mutex()
     private val stateKey = stringPreferencesKey("tile_deck_state_json")
 
+    @Volatile
+    private var hasLocalMutation = false
+
     private val _state = MutableStateFlow(DefaultDeckFactory.create())
     val state: StateFlow<TileDeckState> = _state.asStateFlow()
 
     init {
         scope.launch {
-            val prefs = context.tileDeckDataStore.data.first()
-            val saved = prefs[stateKey]
-            if (!saved.isNullOrBlank()) {
-                runCatching { TileDeckJsonCodec.decode(saved) }
-                    .onSuccess { _state.value = it }
+            saveMutex.withLock {
+                if (hasLocalMutation) return@withLock
+                val prefs = context.tileDeckDataStore.data.first()
+                val saved = prefs[stateKey]
+                if (!saved.isNullOrBlank()) {
+                    runCatching { TileDeckJsonCodec.decode(saved) }
+                        .onSuccess { decoded ->
+                            if (!hasLocalMutation) {
+                                _state.value = decoded
+                            }
+                        }
+                }
             }
         }
     }
 
     fun updateState(transform: (TileDeckState) -> TileDeckState) {
+        hasLocalMutation = true
         val next = transform(_state.value)
         _state.value = next
         scope.launch {
