@@ -177,14 +177,7 @@ class SoundModeTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val audio = getSystemService(AUDIO_SERVICE) as? AudioManager ?: return
-        runCatching {
-            audio.ringerMode = when (audio.ringerMode) {
-                AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
-                AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
-                else -> AudioManager.RINGER_MODE_NORMAL
-            }
-        }
+        SystemActionExecutor.cycleSoundMode(this)
         refresh()
     }
 

@@ -1,5 +1,6 @@
 package com.solumcrabro.tiledeck.system
 
+import android.app.NotificationManager
 import android.bluetooth.BluetoothManager
 import android.content.ComponentName
 import android.content.Context
@@ -394,12 +395,18 @@ object SystemActionExecutor {
         }.getOrDefault(false)
     }
 
-    private fun cycleSoundMode(context: Context): Boolean {
+    fun cycleSoundMode(context: Context): Boolean {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+        val canUseSilent = nm?.isNotificationPolicyAccessGranted == true
         return runCatching {
             val next = when (audio.ringerMode) {
                 AudioManager.RINGER_MODE_NORMAL -> AudioManager.RINGER_MODE_VIBRATE
-                AudioManager.RINGER_MODE_VIBRATE -> AudioManager.RINGER_MODE_SILENT
+                AudioManager.RINGER_MODE_VIBRATE -> if (canUseSilent) {
+                    AudioManager.RINGER_MODE_SILENT
+                } else {
+                    AudioManager.RINGER_MODE_NORMAL
+                }
                 else -> AudioManager.RINGER_MODE_NORMAL
             }
             audio.ringerMode = next
