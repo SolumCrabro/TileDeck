@@ -54,7 +54,7 @@ class TileDeckAccessibilityService : AccessibilityService() {
         val wantsDoubleSwipe = settings.triggerMode == CoverTriggerMode.DOUBLE_SWIPE_DOWN ||
             settings.triggerMode == CoverTriggerMode.BOTH
 
-        if (pkg == "com.android.systemui") {
+        if (pkg == "com.android.systemui" && isNotificationShadeEvent(event)) {
             lastSystemUiActiveAt = System.currentTimeMillis()
             if (wantsDoubleSwipe) {
                 attachSecondSwipeTrigger(activeDisplay, isCover)
@@ -280,6 +280,32 @@ class TileDeckAccessibilityService : AccessibilityService() {
         val shortSide = min(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
         val ratio = longSide.toFloat() / shortSide.toFloat()
         return ratio < 1.35f
+    }
+
+    private fun isNotificationShadeEvent(event: AccessibilityEvent): Boolean {
+        val cls = event.className?.toString().orEmpty().lowercase()
+        val desc = event.contentDescription?.toString().orEmpty().lowercase()
+        val text = event.text.joinToString(" ").lowercase()
+        val joined = "$cls $desc $text"
+        if (joined.contains("volume") ||
+            joined.contains("громкост") ||
+            cls.contains("dialog") ||
+            cls.contains("toast") ||
+            cls.contains("globalactions") ||
+            cls.contains("power") ||
+            cls.contains("screenshot")
+        ) {
+            return false
+        }
+        return joined.contains("shade") ||
+            joined.contains("panel") ||
+            joined.contains("control") ||
+            joined.contains("quick") ||
+            joined.contains("notification") ||
+            joined.contains("statusbar") ||
+            joined.contains("уведомлен") ||
+            joined.contains("управлен") ||
+            joined.contains("шторк")
     }
 
     private fun createSafeDisplayContext(display: Display): Context {
