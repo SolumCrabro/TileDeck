@@ -13,6 +13,7 @@ import android.nfc.NfcAdapter
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
+import android.telephony.SubscriptionManager
 import android.view.KeyEvent
 import android.widget.Toast
 import com.solumcrabro.tiledeck.data.DnsConfig
@@ -63,7 +64,14 @@ object SystemActionExecutor {
         val wifiOn = runCatching { wifiManager?.isWifiEnabled == true }.getOrDefault(false)
 
         val mobileDataOn = runCatching {
-            Settings.Global.getInt(context.contentResolver, "mobile_data", 0) == 1
+            val defaultSubId = SubscriptionManager.getDefaultDataSubscriptionId()
+            val perSim = if (defaultSubId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                Settings.Global.getInt(context.contentResolver, "mobile_data$defaultSubId", -1)
+            } else {
+                -1
+            }
+            if (perSim >= 0) perSim == 1
+            else Settings.Global.getInt(context.contentResolver, "mobile_data", 0) == 1
         }.getOrDefault(false)
 
         val btManager = context.getSystemService(Context.BLUETOOTH_SERVICE) as? BluetoothManager
