@@ -155,6 +155,12 @@ object NativeTileRegistry {
         }
     }
 
+    fun syncEnabledTiles(context: Context, enabledIds: Set<String>) {
+        allSpecs.forEach { spec ->
+            setTileEnabled(context, spec, spec.id in enabledIds)
+        }
+    }
+
     fun requestAddToSystemShade(context: Context, spec: NativeTileSpec, customLabel: String? = null) {
         setTileEnabled(context, spec, true)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

@@ -193,6 +193,9 @@ class TileDeckViewModel(application: Application) : AndroidViewModel(application
     fun importBackupJson(json: String): Boolean {
         val ok = repo.importBackupJson(json).isSuccess
         val ctx = getApplication<Application>()
+        if (ok) {
+            NativeTileRegistry.syncEnabledTiles(ctx, repo.state.value.enabledNativeTileIds)
+        }
         Toast.makeText(
             ctx,
             if (ok) "Настройки TileDeck восстановлены" else "Неверный формат файла резервной копии",
