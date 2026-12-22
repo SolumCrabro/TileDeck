@@ -181,15 +181,15 @@ class TileDeckAccessibilityService : AccessibilityService() {
         }
 
         val params = WindowManager.LayoutParams(
-            (88 * density).toInt(),
-            (20 * density).toInt(),
+            WindowManager.LayoutParams.MATCH_PARENT,
+            (32 * density).toInt(),
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
             PixelFormat.TRANSLUCENT
         ).apply {
-            gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            y = (18 * density).toInt()
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            y = 0
         }
 
         runCatching {
