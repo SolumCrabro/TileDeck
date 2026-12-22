@@ -80,14 +80,9 @@ class WifiDirectTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val directIntent = Intent().apply {
-            component = ComponentName(
-                "com.android.settings",
-                "com.android.settings.Settings\$WifiP2pSettingsActivity"
-            )
-        }
+        val intent = WifiDirectHelper.resolveWifiDirectIntent(this)
         val launched = runCatching {
-            launchActivitySafe(directIntent)
+            launchActivitySafe(intent)
             true
         }.getOrDefault(false)
         if (!launched) {
