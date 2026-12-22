@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="com.solumcrabro.tiledeck.TileDeckUnitTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-22T21:18:11.971Z" hostname="devin-box" time="0.067">
-  <properties/>
-  <testcase name="defaultDeckHasValidInnerAndCoverProfiles" classname="com.solumcrabro.tiledeck.TileDeckUnitTest" time="0.028"/>
-  <testcase name="jsonCodecRoundTripPreservesAllSettings" classname="com.solumcrabro.tiledeck.TileDeckUnitTest" time="0.032"/>
-  <testcase name="privateDnsCycleTransitionsCorrectly" classname="com.solumcrabro.tiledeck.TileDeckUnitTest" time="0.001"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>
