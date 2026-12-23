@@ -188,6 +188,34 @@ class TileDeckViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    fun addAutomationRule(
+        appPackage: String,
+        appLabel: String,
+        actionType: com.solumcrabro.tiledeck.data.AutomationActionType,
+        targetValue: String,
+        restoreOnExit: Boolean,
+        revertDelaySeconds: Int
+    ) {
+        val id = "rule_${System.currentTimeMillis()}"
+        repo.addAutomationRule(
+            com.solumcrabro.tiledeck.data.AutomationRule(
+                id = id,
+                appPackage = appPackage,
+                appLabel = appLabel,
+                actionType = actionType,
+                targetValue = targetValue,
+                restoreOnExit = restoreOnExit,
+                revertDelaySeconds = revertDelaySeconds.coerceIn(0, 600),
+                enabled = true
+            )
+        )
+    }
+
+    fun setAutomationRuleEnabled(ruleId: String, enabled: Boolean) =
+        repo.setAutomationRuleEnabled(ruleId, enabled)
+
+    fun deleteAutomationRule(ruleId: String) = repo.deleteAutomationRule(ruleId)
+
     fun exportBackupJson(): String = repo.exportBackupJson()
 
     fun importBackupJson(json: String): Boolean {

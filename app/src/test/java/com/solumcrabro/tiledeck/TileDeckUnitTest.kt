@@ -1,6 +1,8 @@
 package com.solumcrabro.tiledeck
 
 import com.solumcrabro.tiledeck.data.AccentPalette
+import com.solumcrabro.tiledeck.data.AutomationActionType
+import com.solumcrabro.tiledeck.data.AutomationRule
 import com.solumcrabro.tiledeck.data.CoverTriggerMode
 import com.solumcrabro.tiledeck.data.DefaultDeckFactory
 import com.solumcrabro.tiledeck.data.DnsMode
@@ -8,6 +10,7 @@ import com.solumcrabro.tiledeck.data.TileActionType
 import com.solumcrabro.tiledeck.data.TileDeckJsonCodec
 import com.solumcrabro.tiledeck.data.TileItem
 import com.solumcrabro.tiledeck.data.TileShape
+import com.solumcrabro.tiledeck.system.AutomationEngine
 import com.solumcrabro.tiledeck.system.PrivateDnsController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -72,6 +75,34 @@ class TileDeckUnitTest {
     @Test(expected = IllegalArgumentException::class)
     fun strictDecodeRejectsUnrelatedJson() {
         TileDeckJsonCodec.decode("""{"foo":"bar"}""", strict = true)
+    }
+
+    @Test
+    fun automationRulesRoundTripAndHelpersWork() {
+        val rule = AutomationRule(
+            id = "rule_gemini_dns",
+            appPackage = "com.google.android.apps.bard",
+            appLabel = "Gemini",
+            actionType = AutomationActionType.PRIVATE_DNS,
+            targetValue = "hostname:dns.adguard-dns.com",
+            restoreOnExit = true,
+            revertDelaySeconds = 45,
+            enabled = true
+        )
+        val state = DefaultDeckFactory.create().copy(automationRules = listOf(rule))
+        val decoded = TileDeckJsonCodec.decode(TileDeckJsonCodec.encode(state), strict = true)
+
+        assertEquals(1, decoded.automationRules.size)
+        val restored = decoded.automationRules.first()
+        assertEquals("com.google.android.apps.bard", restored.appPackage)
+        assertEquals(AutomationActionType.PRIVATE_DNS, restored.actionType)
+        assertEquals("hostname:dns.adguard-dns.com", restored.targetValue)
+        assertEquals(45, restored.revertDelaySeconds)
+        assertTrue(AutomationEngine.isTransientPackage("com.android.systemui", "com.solumcrabro.tiledeck"))
+        assertTrue(AutomationEngine.isTransientPackage("com.google.android.inputmethod.latin", "com.solumcrabro.tiledeck"))
+        assertEquals("dns.adguard-dns.com", AutomationEngine.describeTarget(AutomationActionType.PRIVATE_DNS, "hostname:dns.adguard-dns.com"))
+        assertEquals("30 сек", AutomationEngine.formatDelay(30))
+        assertEquals("2 мин", AutomationEngine.formatDelay(120))
     }
 
     @Test

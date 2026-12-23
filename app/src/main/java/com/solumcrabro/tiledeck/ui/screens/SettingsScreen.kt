@@ -20,8 +20,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -60,9 +62,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.solumcrabro.tiledeck.BuildConfig
 import com.solumcrabro.tiledeck.data.AccentPalette
+import com.solumcrabro.tiledeck.data.AutomationActionType
 import com.solumcrabro.tiledeck.data.CoverTriggerMode
 import com.solumcrabro.tiledeck.data.TileDeckState
 import com.solumcrabro.tiledeck.data.TileShape
+import com.solumcrabro.tiledeck.system.AutomationEngine
+import com.solumcrabro.tiledeck.system.InstalledAppInfo
 import com.solumcrabro.tiledeck.system.LiveSystemStates
 import com.solumcrabro.tiledeck.system.PermissionSnapshot
 import com.solumcrabro.tiledeck.system.PermissionStatusChecker
@@ -78,6 +83,7 @@ fun SettingsScreen(
     state: TileDeckState,
     permissions: PermissionSnapshot,
     liveStates: LiveSystemStates,
+    installedApps: List<InstalledAppInfo>,
     onSetTileShape: (TileShape) -> Unit,
     onSetGlassOpacity: (Float) -> Unit,
     onSetAccentPalette: (AccentPalette) -> Unit,
@@ -90,6 +96,9 @@ fun SettingsScreen(
     onSelectDnsHost: (Int) -> Unit,
     onRemoveDnsHost: (String) -> Unit,
     onCycleDnsNow: () -> Unit,
+    onAddAutomationRule: (String, String, AutomationActionType, String, Boolean, Int) -> Unit,
+    onSetAutomationRuleEnabled: (String, Boolean) -> Unit,
+    onDeleteAutomationRule: (String) -> Unit,
     onGrantSecureViaShizuku: () -> Unit,
     onExportBackup: () -> Unit,
     onImportBackup: () -> Unit,
@@ -99,6 +108,7 @@ fun SettingsScreen(
     val accent = MaterialTheme.colorScheme.primary
     var showAddDnsDialog by remember { mutableStateOf(false) }
     var newDnsHost by remember { mutableStateOf("") }
+    var showAddRuleDialog by remember { mutableStateOf(false) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -322,6 +332,97 @@ fun SettingsScreen(
             }
         }
 
+        // 3.5. Автоматизация по приложениям
+        item {
+            GlassCard(modifier = Modifier.fillMaxWidth(), opacity = state.appearance.glassOpacity) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    SectionTitle("Автоматизация")
+                    Text(
+                        text = "${state.automationRules.size} прав.",
+                        color = HyperTextSecondary,
+                        fontSize = 12.sp
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Автопереключение DNS, автоповорота, яркости, звука или Wi‑Fi/BT при открытии приложения с задержкой отката (чтобы не моргало при переключении).",
+                    color = HyperTextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
+                )
+                Spacer(Modifier.height(10.dp))
+
+                if (state.automationRules.isEmpty()) {
+                    Text(
+                        text = "Правил пока нет — например, можно включать свой DNS при запуске Gemini и возвращать «Авто» через 30 сек после выхода.",
+                        color = HyperTextSecondary.copy(alpha = 0.85f),
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
+                    )
+                } else {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.automationRules.forEach { rule ->
+                            val targetDesc = AutomationEngine.describeTarget(rule.actionType, rule.targetValue)
+                            val revertDesc = if (rule.restoreOnExit) {
+                                "Откат через ${AutomationEngine.formatDelay(rule.revertDelaySeconds)}"
+                            } else {
+                                "Без отката"
+                            }
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(Color.White.copy(alpha = 0.07f))
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = rule.appLabel,
+                                        color = Color.White,
+                                        fontSize = 14.sp,
+                                        fontWeight = FontWeight.Medium
+                                    )
+                                    Text(
+                                        text = "${rule.actionType.label}: $targetDesc · $revertDesc",
+                                        color = HyperTextSecondary,
+                                        fontSize = 11.sp
+                                    )
+                                }
+                                Switch(
+                                    checked = rule.enabled,
+                                    onCheckedChange = { onSetAutomationRuleEnabled(rule.id, it) },
+                                    colors = SwitchDefaults.colors(checkedTrackColor = accent)
+                                )
+                                IconButton(
+                                    onClick = { onDeleteAutomationRule(rule.id) },
+                                    modifier = Modifier.size(32.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.DeleteOutline,
+                                        contentDescription = "Удалить правило",
+                                        tint = HyperTextSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(6.dp))
+                TextButton(onClick = { showAddRuleDialog = true }) {
+                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(4.dp))
+                    Text("Добавить правило автоматизации")
+                }
+            }
+        }
+
         // 4. Разрешения и доступ (Shizuku + ADB + Accessibility)
         item {
             GlassCard(modifier = Modifier.fillMaxWidth(), opacity = state.appearance.glassOpacity) {
@@ -505,6 +606,254 @@ fun SettingsScreen(
             }
         )
     }
+
+    if (showAddRuleDialog) {
+        AddAutomationRuleDialog(
+            installedApps = installedApps,
+            dnsHostnames = state.dnsConfig.hostnames,
+            accent = accent,
+            onDismiss = { showAddRuleDialog = false },
+            onSave = { pkg, label, action, target, restore, delaySec ->
+                onAddAutomationRule(pkg, label, action, target, restore, delaySec)
+                showAddRuleDialog = false
+            }
+        )
+    }
+}
+
+@Composable
+private fun AddAutomationRuleDialog(
+    installedApps: List<InstalledAppInfo>,
+    dnsHostnames: List<String>,
+    accent: Color,
+    onDismiss: () -> Unit,
+    onSave: (String, String, AutomationActionType, String, Boolean, Int) -> Unit
+) {
+    var appQuery by remember { mutableStateOf("") }
+    var selectedApp by remember { mutableStateOf<InstalledAppInfo?>(null) }
+    var selectedAction by remember { mutableStateOf(AutomationActionType.PRIVATE_DNS) }
+    var targetValue by remember {
+        mutableStateOf(
+            dnsHostnames.firstOrNull()?.let { "hostname:$it" } ?: "opportunistic"
+        )
+    }
+    var brightnessPct by remember { mutableStateOf(85f) }
+    var restoreOnExit by remember { mutableStateOf(true) }
+    var revertDelaySec by remember { mutableStateOf(30) }
+
+    val filteredApps = remember(installedApps, appQuery) {
+        val q = appQuery.trim().lowercase()
+        val list = if (q.isEmpty()) installedApps else installedApps.filter {
+            it.label.lowercase().contains(q) || it.packageName.lowercase().contains(q)
+        }
+        list.take(25)
+    }
+
+    val delayPresets = listOf(0, 5, 15, 30, 60, 120, 300)
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Новое правило автоматизации") },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 460.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text("1. Приложение", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                OutlinedTextField(
+                    value = appQuery,
+                    onValueChange = { appQuery = it },
+                    placeholder = { Text("Поиск (например, Gemini)") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                if (selectedApp != null) {
+                    Text(
+                        text = "Выбрано: ${selectedApp!!.label} (${selectedApp!!.packageName})",
+                        fontSize = 12.sp,
+                        color = accent,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 120.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    filteredApps.forEach { app ->
+                        val picked = selectedApp?.packageName == app.packageName
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (picked) accent.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.06f)
+                                )
+                                .clickable { selectedApp = app }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(app.label, fontSize = 13.sp, modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+
+                Text("2. Действие при открытии", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    AutomationActionType.entries.forEach { action ->
+                        SelectPill(
+                            label = action.label,
+                            selected = selectedAction == action,
+                            accent = accent,
+                            onClick = {
+                                selectedAction = action
+                                targetValue = when (action) {
+                                    AutomationActionType.PRIVATE_DNS ->
+                                        dnsHostnames.firstOrNull()?.let { "hostname:$it" } ?: "opportunistic"
+                                    AutomationActionType.AUTO_ROTATE,
+                                    AutomationActionType.WIFI,
+                                    AutomationActionType.BLUETOOTH -> "on"
+                                    AutomationActionType.SOUND_MODE -> "vibrate"
+                                    AutomationActionType.BRIGHTNESS -> brightnessPct.roundToInt().toString()
+                                }
+                            }
+                        )
+                    }
+                }
+
+                Text("3. Значение", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                when (selectedAction) {
+                    AutomationActionType.PRIVATE_DNS -> {
+                        Row(
+                            modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            dnsHostnames.forEach { host ->
+                                val key = "hostname:$host"
+                                SelectPill(
+                                    label = host,
+                                    selected = targetValue == key,
+                                    accent = accent,
+                                    onClick = { targetValue = key }
+                                )
+                            }
+                            SelectPill(
+                                label = "Авто",
+                                selected = targetValue == "opportunistic",
+                                accent = accent,
+                                onClick = { targetValue = "opportunistic" }
+                            )
+                            SelectPill(
+                                label = "Выкл",
+                                selected = targetValue == "off",
+                                accent = accent,
+                                onClick = { targetValue = "off" }
+                            )
+                        }
+                    }
+
+                    AutomationActionType.AUTO_ROTATE,
+                    AutomationActionType.WIFI,
+                    AutomationActionType.BLUETOOTH -> {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            SelectPill("Включить", targetValue == "on", accent) { targetValue = "on" }
+                            SelectPill("Выключить", targetValue == "off", accent) { targetValue = "off" }
+                        }
+                    }
+
+                    AutomationActionType.SOUND_MODE -> {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SelectPill("Звук", targetValue == "normal", accent) { targetValue = "normal" }
+                            SelectPill("Вибрация", targetValue == "vibrate", accent) { targetValue = "vibrate" }
+                            SelectPill("Без звука", targetValue == "silent", accent) { targetValue = "silent" }
+                        }
+                    }
+
+                    AutomationActionType.BRIGHTNESS -> {
+                        Column {
+                            Text("Уровень: ${brightnessPct.roundToInt()}%", fontSize = 12.sp)
+                            Slider(
+                                value = brightnessPct,
+                                onValueChange = {
+                                    brightnessPct = it
+                                    targetValue = it.roundToInt().toString()
+                                },
+                                valueRange = 10f..100f
+                            )
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text("Вернуть прежний режим при выходе", fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                        Text(
+                            "Восстановит исходное состояние после закрытия приложения",
+                            fontSize = 11.sp,
+                            color = HyperTextSecondary
+                        )
+                    }
+                    Switch(
+                        checked = restoreOnExit,
+                        onCheckedChange = { restoreOnExit = it },
+                        colors = SwitchDefaults.colors(checkedTrackColor = accent)
+                    )
+                }
+
+                if (restoreOnExit) {
+                    Text(
+                        "4. Задержка отката (чтобы не моргало при переключении)",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        delayPresets.forEach { sec ->
+                            SelectPill(
+                                label = AutomationEngine.formatDelay(sec),
+                                selected = revertDelaySec == sec,
+                                accent = accent,
+                                onClick = { revertDelaySec = sec }
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = selectedApp != null,
+                onClick = {
+                    val app = selectedApp ?: return@TextButton
+                    onSave(
+                        app.packageName,
+                        app.label,
+                        selectedAction,
+                        targetValue,
+                        restoreOnExit,
+                        revertDelaySec
+                    )
+                }
+            ) { Text("Сохранить") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Отмена") }
+        }
+    )
 }
 
 private fun copyAdbCommand(context: Context) {

@@ -261,6 +261,28 @@ class TileDeckRepository(private val context: Context) {
         }
     }
 
+    fun addAutomationRule(rule: AutomationRule) {
+        updateState { current ->
+            current.copy(automationRules = current.automationRules + rule)
+        }
+    }
+
+    fun setAutomationRuleEnabled(ruleId: String, enabled: Boolean) {
+        updateState { current ->
+            current.copy(
+                automationRules = current.automationRules.map {
+                    if (it.id == ruleId) it.copy(enabled = enabled) else it
+                }
+            )
+        }
+    }
+
+    fun deleteAutomationRule(ruleId: String) {
+        updateState { current ->
+            current.copy(automationRules = current.automationRules.filterNot { it.id == ruleId })
+        }
+    }
+
     private fun replaceLayout(
         state: TileDeckState,
         profile: ScreenProfile,

@@ -18,6 +18,7 @@ import android.view.WindowManager
 import android.view.accessibility.AccessibilityEvent
 import com.solumcrabro.tiledeck.TileDeckApp
 import com.solumcrabro.tiledeck.data.CoverTriggerMode
+import com.solumcrabro.tiledeck.system.AutomationEngine
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -25,6 +26,7 @@ import kotlin.math.min
 class TileDeckAccessibilityService : AccessibilityService() {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val automationEngine = AutomationEngine(mainHandler)
     private var overlayController: DeckOverlayController? = null
     private var secondSwipeTriggerView: View? = null
     private var secondSwipeWm: WindowManager? = null
@@ -41,7 +43,15 @@ class TileDeckAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
         val pkg = event.packageName?.toString().orEmpty()
-        val settings = TileDeckApp.instance.repository.state.value.coverSettings
+        val appState = TileDeckApp.instance.repository.state.value
+
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            appState.automationRules.isNotEmpty()
+        ) {
+            automationEngine.onForegroundPackageChanged(this, pkg, appState.automationRules)
+        }
+
+        val settings = appState.coverSettings
         if (!settings.enabled) {
             removeSecondSwipeTrigger()
             removeEdgeTrigger()
@@ -88,6 +98,7 @@ class TileDeckAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        automationEngine.cancelAllPending()
         dismissDeckOverlay()
         removeSecondSwipeTrigger()
         removeEdgeTrigger()

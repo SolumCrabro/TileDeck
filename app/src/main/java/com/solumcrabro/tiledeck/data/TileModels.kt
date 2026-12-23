@@ -128,6 +128,26 @@ data class DnsConfig(
         get() = hostnames.getOrElse(selectedHostIndex) { hostnames.firstOrNull() ?: "dns.adguard-dns.com" }
 }
 
+enum class AutomationActionType(val label: String) {
+    PRIVATE_DNS("Private DNS"),
+    AUTO_ROTATE("Автоповорот"),
+    SOUND_MODE("Режим звука"),
+    BRIGHTNESS("Яркость экрана"),
+    WIFI("Wi‑Fi"),
+    BLUETOOTH("Bluetooth")
+}
+
+data class AutomationRule(
+    val id: String,
+    val appPackage: String,
+    val appLabel: String,
+    val actionType: AutomationActionType,
+    val targetValue: String,
+    val restoreOnExit: Boolean = true,
+    val revertDelaySeconds: Int = 30,
+    val enabled: Boolean = true
+)
+
 data class TileDeckState(
     val tiles: List<TileItem>,
     val categories: List<TileCategory>,
@@ -136,7 +156,8 @@ data class TileDeckState(
     val appearance: AppearanceSettings = AppearanceSettings(),
     val coverSettings: CoverScreenSettings = CoverScreenSettings(),
     val dnsConfig: DnsConfig = DnsConfig(),
-    val enabledNativeTileIds: Set<String> = setOf("tile_dns", "tile_wifi_direct", "tile_open_deck")
+    val enabledNativeTileIds: Set<String> = setOf("tile_dns", "tile_wifi_direct", "tile_open_deck"),
+    val automationRules: List<AutomationRule> = emptyList()
 ) {
     fun configFor(profile: ScreenProfile): ScreenLayoutConfig =
         if (profile == ScreenProfile.INNER) innerConfig else coverConfig

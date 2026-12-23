@@ -74,6 +74,22 @@ object TileDeckJsonCodec {
         )
 
         root.put("enabledNativeTileIds", JSONArray(state.enabledNativeTileIds.toList()))
+        val rulesArr = JSONArray()
+        state.automationRules.forEach { rule ->
+            rulesArr.put(
+                JSONObject().apply {
+                    put("id", rule.id)
+                    put("appPackage", rule.appPackage)
+                    put("appLabel", rule.appLabel)
+                    put("actionType", rule.actionType.name)
+                    put("targetValue", rule.targetValue)
+                    put("restoreOnExit", rule.restoreOnExit)
+                    put("revertDelaySeconds", rule.revertDelaySeconds)
+                    put("enabled", rule.enabled)
+                }
+            )
+        }
+        root.put("automationRules", rulesArr)
         return root.toString(2)
     }
 
@@ -174,6 +190,31 @@ object TileDeckJsonCodec {
             ?.let { decodeStringList(it).toSet() }
             ?: fallback.enabledNativeTileIds
 
+        val automationRules = mutableListOf<AutomationRule>()
+        val rulesArr = root.optJSONArray("automationRules")
+        if (rulesArr != null) {
+            for (i in 0 until rulesArr.length()) {
+                val o = rulesArr.optJSONObject(i) ?: continue
+                val action = runCatching {
+                    AutomationActionType.valueOf(o.getString("actionType"))
+                }.getOrNull() ?: continue
+                val pkg = o.optString("appPackage").trim()
+                if (pkg.isEmpty()) continue
+                automationRules.add(
+                    AutomationRule(
+                        id = o.optString("id", "rule_$i"),
+                        appPackage = pkg,
+                        appLabel = o.optString("appLabel", pkg),
+                        actionType = action,
+                        targetValue = o.optString("targetValue", ""),
+                        restoreOnExit = o.optBoolean("restoreOnExit", true),
+                        revertDelaySeconds = o.optInt("revertDelaySeconds", 30).coerceIn(0, 600),
+                        enabled = o.optBoolean("enabled", true)
+                    )
+                )
+            }
+        }
+
         return TileDeckState(
             tiles = finalTiles,
             categories = finalCategories,
@@ -182,7 +223,8 @@ object TileDeckJsonCodec {
             appearance = appearance,
             coverSettings = coverSettings,
             dnsConfig = dnsConfig,
-            enabledNativeTileIds = enabledNative
+            enabledNativeTileIds = enabledNative,
+            automationRules = automationRules
         )
     }
 
