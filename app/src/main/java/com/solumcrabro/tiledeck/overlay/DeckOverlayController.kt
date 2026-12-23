@@ -133,12 +133,14 @@ class DeckOverlayController(
                 context = displayContext,
                 iconRes = R.drawable.ic_tile_brightness,
                 initialValue = liveStates.brightnessFraction,
+                minValue = 0.05f,
                 onValueChange = { SystemActionExecutor.setBrightness(displayContext, it) }
             )
             val volSlider = HyperOsPillSlider(
                 context = displayContext,
                 iconRes = R.drawable.ic_tile_sound,
                 initialValue = liveStates.volumeFraction,
+                minValue = 0f,
                 onValueChange = { SystemActionExecutor.setMediaVolume(displayContext, it) }
             )
             if (isCoverScreen) {
@@ -485,10 +487,11 @@ private class HyperOsPillSlider(
     context: Context,
     @DrawableRes iconRes: Int,
     initialValue: Float,
+    private val minValue: Float = 0f,
     private val onValueChange: (Float) -> Unit
 ) : View(context) {
 
-    private var value: Float = initialValue.coerceIn(0.05f, 1f)
+    private var value: Float = initialValue.coerceIn(minValue, 1f)
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(205, 44, 48, 56)
     }
@@ -527,7 +530,7 @@ private class HyperOsPillSlider(
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
                 parent?.requestDisallowInterceptTouchEvent(true)
-                val next = (event.x / width.coerceAtLeast(1)).coerceIn(0.05f, 1f)
+                val next = (event.x / width.coerceAtLeast(1)).coerceIn(minValue, 1f)
                 if (next != value) {
                     value = next
                     onValueChange(value)
