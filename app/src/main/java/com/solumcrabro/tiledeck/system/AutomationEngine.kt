@@ -236,7 +236,7 @@ class AutomationEngine(
         when (actionType) {
             AutomationActionType.PRIVATE_DNS -> {
                 val dns = snapshot as? ActionSnapshot.Dns ?: return
-                PrivateDnsController.setDns(context, dns.mode, dns.hostname)
+                PrivateDnsController.setDns(context, dns.mode, dns.hostname, restoreSpecifier = true)
             }
             AutomationActionType.AUTO_ROTATE -> {
                 val bool = snapshot as? ActionSnapshot.BoolSetting ?: return

@@ -54,25 +54,35 @@ object PrivateDnsController {
         DnsMode.HOSTNAME -> DnsMode.OFF
     }
 
-    fun setDns(context: Context, mode: DnsMode, hostname: String? = null): DnsStatus {
+    fun setDns(
+        context: Context,
+        mode: DnsMode,
+        hostname: String? = null,
+        restoreSpecifier: Boolean = false
+    ): DnsStatus {
         val cleanHost = hostname?.trim().orEmpty()
         val effectiveMode = if (mode == DnsMode.HOSTNAME && cleanHost.isBlank()) {
             DnsMode.OPPORTUNISTIC
         } else {
             mode
         }
+        val shouldWriteSpecifier = effectiveMode == DnsMode.HOSTNAME || restoreSpecifier
 
         if (hasWriteSecureSettings(context)) {
             val ok = runCatching {
-                if (effectiveMode == DnsMode.HOSTNAME) {
-                    Settings.Global.putString(context.contentResolver, KEY_SPECIFIER, cleanHost)
+                if (shouldWriteSpecifier) {
+                    Settings.Global.putString(
+                        context.contentResolver,
+                        KEY_SPECIFIER,
+                        cleanHost.ifEmpty { null }
+                    )
                 }
                 Settings.Global.putString(context.contentResolver, KEY_MODE, effectiveMode.systemValue)
             }.getOrDefault(false)
             if (ok) {
                 return DnsStatus(
                     mode = effectiveMode,
-                    hostname = if (effectiveMode == DnsMode.HOSTNAME) cleanHost else readStatus(context).hostname,
+                    hostname = if (shouldWriteSpecifier) cleanHost else readStatus(context).hostname,
                     changed = true
                 )
             }
@@ -80,8 +90,12 @@ object PrivateDnsController {
 
         if (ShizukuHelper.hasPermission()) {
             val cmd = buildString {
-                if (effectiveMode == DnsMode.HOSTNAME) {
-                    append("settings put global $KEY_SPECIFIER '${cleanHost.replace("'", "")}' && ")
+                if (shouldWriteSpecifier) {
+                    if (cleanHost.isNotEmpty()) {
+                        append("settings put global $KEY_SPECIFIER '${cleanHost.replace("'", "")}' && ")
+                    } else {
+                        append("settings delete global $KEY_SPECIFIER && ")
+                    }
                 }
                 append("settings put global $KEY_MODE ${effectiveMode.systemValue}")
             }
@@ -89,7 +103,7 @@ object PrivateDnsController {
             if (result.success) {
                 return DnsStatus(
                     mode = effectiveMode,
-                    hostname = if (effectiveMode == DnsMode.HOSTNAME) cleanHost else readStatus(context).hostname,
+                    hostname = if (shouldWriteSpecifier) cleanHost else readStatus(context).hostname,
                     changed = true
                 )
             }
