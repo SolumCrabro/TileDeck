@@ -20,6 +20,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.GridLayout
@@ -533,6 +534,7 @@ private class HyperOsPillSlider(
             value = next
             onValueChange(value)
             invalidate()
+            sendAccessibilityEvent(AccessibilityEvent.TYPE_VIEW_SELECTED)
         }
         return true
     }
