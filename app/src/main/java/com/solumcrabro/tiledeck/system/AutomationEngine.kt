@@ -255,6 +255,7 @@ class AutomationEngine(
             }
             AutomationActionType.BRIGHTNESS -> {
                 val b = snapshot as? ActionSnapshot.Brightness ?: return
+                val clamped = b.value.coerceIn(10, 255)
                 if (Settings.System.canWrite(context)) {
                     runCatching {
                         Settings.System.putInt(
@@ -265,9 +266,13 @@ class AutomationEngine(
                         Settings.System.putInt(
                             context.contentResolver,
                             Settings.System.SCREEN_BRIGHTNESS,
-                            b.value.coerceIn(10, 255)
+                            clamped
                         )
                     }
+                } else if (ShizukuHelper.hasPermission()) {
+                    ShizukuHelper.runShellCommand(
+                        "settings put system screen_brightness_mode ${b.mode} && settings put system screen_brightness $clamped"
+                    )
                 }
             }
             AutomationActionType.WIFI -> {
