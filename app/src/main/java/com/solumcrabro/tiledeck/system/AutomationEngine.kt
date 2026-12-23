@@ -55,7 +55,11 @@ class AutomationEngine(
                 return@forEach
             }
 
-            val baselineSnapshot = existing?.previousSnapshot ?: captureSnapshot(context, actionType)
+            val baselineSnapshot = if (existing != null && existing.rule.restoreOnExit) {
+                existing.previousSnapshot
+            } else {
+                captureSnapshot(context, actionType)
+            }
             applyTarget(context, actionType, rule.targetValue)
             activeByAction[actionType] = ActiveEntry(rule = rule, previousSnapshot = baselineSnapshot)
         }
