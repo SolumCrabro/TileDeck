@@ -14,12 +14,14 @@ class TilePreferencesActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val component = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME)
-        }
+        val component = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                intent.extras?.get(Intent.EXTRA_COMPONENT_NAME) as? ComponentName
+            }
+        }.getOrNull()
 
         val targetClass = component?.className.orEmpty()
         when {
