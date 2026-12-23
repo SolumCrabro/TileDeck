@@ -354,6 +354,32 @@ fun SettingsScreen(
                     fontSize = 12.sp,
                     lineHeight = 16.sp
                 )
+                if (!permissions.accessibilityEnabled) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0x33FF9500))
+                            .clickable { PermissionStatusChecker.openAccessibilitySettings(context) }
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Для работы правил включите «Спец. возможности → TileDeck»",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = "Открыть",
+                            color = accent,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
 
                 if (state.automationRules.isEmpty()) {
