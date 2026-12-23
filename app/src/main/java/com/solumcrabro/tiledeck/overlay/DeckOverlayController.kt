@@ -1,8 +1,13 @@
 package com.solumcrabro.tiledeck.overlay
 
+import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Outline
+import android.graphics.Paint
 import android.graphics.PixelFormat
+import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -10,21 +15,31 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.GridLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.SeekBar
 import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.core.content.ContextCompat
+import com.solumcrabro.tiledeck.R
 import com.solumcrabro.tiledeck.TileDeckApp
+import com.solumcrabro.tiledeck.data.DnsConfig
 import com.solumcrabro.tiledeck.data.ScreenProfile
 import com.solumcrabro.tiledeck.data.TileActionType
+import com.solumcrabro.tiledeck.data.TileCategory
 import com.solumcrabro.tiledeck.data.TileItem
 import com.solumcrabro.tiledeck.data.TileShape
 import com.solumcrabro.tiledeck.system.LiveSystemStates
 import com.solumcrabro.tiledeck.system.SystemActionExecutor
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlin.math.roundToInt
 
 class DeckOverlayController(
@@ -40,7 +55,9 @@ class DeckOverlayController(
     private val density = displayContext.resources.displayMetrics.density
 
     private fun dp(value: Int): Int = (value * density).roundToInt()
+    private fun dpf(value: Float): Float = value * density
 
+    @SuppressLint("ClickableViewAccessibility")
     fun show() {
         val state = TileDeckApp.instance.repository.state.value
         val profile = if (isCoverScreen) ScreenProfile.COVER else ScreenProfile.INNER
@@ -48,230 +65,334 @@ class DeckOverlayController(
         val appearance = state.appearance
         val liveStates = SystemActionExecutor.readLiveStates(displayContext)
 
-        val backdropAlpha = (appearance.glassOpacity.coerceIn(0.45f, 0.96f) * 235).toInt()
+        val backdropAlpha = (appearance.glassOpacity.coerceIn(0.62f, 0.96f) * 238).toInt()
         val accentColor = appearance.accentPalette.primaryHex.toInt()
-        val cardRadius = when (appearance.tileShape) {
-            TileShape.CIRCLE -> dp(28).toFloat()
-            TileShape.PILL -> dp(24).toFloat()
-            TileShape.ROUNDED -> dp(18).toFloat()
-        }
+        val compact = isCoverScreen && layoutConfig.compactMode
 
         val root = FrameLayout(displayContext).apply {
-            setBackgroundColor(Color.argb(backdropAlpha, 12, 16, 24))
+            setBackgroundColor(Color.argb(backdropAlpha, 18, 20, 26))
+            alpha = 0f
             setOnClickListener { dismiss() }
         }
 
         val panel = LinearLayout(displayContext).apply {
             orientation = LinearLayout.VERTICAL
-            val padH = if (isCoverScreen) dp(12) else dp(18)
-            val padTop = if (isCoverScreen) dp(14) else dp(44)
-            val padBottom = if (isCoverScreen && state.coverSettings.avoidCameraCutout) dp(42) else dp(24)
+            val padH = if (isCoverScreen) dp(14) else dp(20)
+            val padTop = if (isCoverScreen) dp(14) else dp(46)
+            val padBottom = if (isCoverScreen && state.coverSettings.avoidCameraCutout) dp(40) else dp(22)
             setPadding(padH, padTop, padH, padBottom)
             isClickable = true
         }
 
-        // Header row
+        // HyperOS-style header (date/time on left, subtle close button on right)
         val header = LinearLayout(displayContext).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(4), 0, dp(4), dp(10))
+            setPadding(dp(4), 0, dp(4), dp(12))
         }
+        val dateText = runCatching {
+            SimpleDateFormat("EEE, d MMM", Locale.forLanguageTag("ru")).format(Date())
+                .replaceFirstChar { it.uppercase() }
+        }.getOrDefault("TileDeck")
+
         val titleView = TextView(displayContext).apply {
-            text = if (isCoverScreen) "TileDeck · Внешний" else "TileDeck"
-            setTextColor(Color.WHITE)
-            textSize = if (isCoverScreen) 15f else 18f
-            typeface = Typeface.DEFAULT_BOLD
+            text = dateText
+            setTextColor(Color.argb(235, 244, 247, 252))
+            textSize = if (isCoverScreen) 15f else 17f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val hintView = TextView(displayContext).apply {
-            text = "Удержание → настройки"
-            setTextColor(Color.argb(170, 210, 224, 245))
-            textSize = 11f
-            setPadding(0, 0, dp(10), 0)
         }
         val closeBtn = TextView(displayContext).apply {
             text = "✕"
-            setTextColor(Color.WHITE)
-            textSize = 15f
+            setTextColor(Color.argb(220, 240, 244, 250))
+            textSize = 14f
             gravity = Gravity.CENTER
             background = GradientDrawable().apply {
-                setColor(Color.argb(46, 255, 255, 255))
-                cornerRadius = dp(14).toFloat()
+                setColor(Color.argb(42, 255, 255, 255))
+                shape = GradientDrawable.OVAL
             }
-            layoutParams = LinearLayout.LayoutParams(dp(28), dp(28))
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30))
             setOnClickListener { dismiss() }
         }
         header.addView(titleView)
-        if (!isCoverScreen) header.addView(hintView)
         header.addView(closeBtn)
         panel.addView(header)
 
-        // Optional Brightness & Volume Sliders
+        // HyperOS thick pill sliders (side-by-side on wide/compact or stacked cleanly)
         if (layoutConfig.showSliders) {
-            panel.addView(
-                buildSliderCard(
-                    label = "Яркость",
-                    initial = liveStates.brightnessFraction,
-                    accentColor = accentColor,
-                    onChange = { SystemActionExecutor.setBrightness(displayContext, it) }
-                )
+            val slidersRow = LinearLayout(displayContext).apply {
+                orientation = if (isCoverScreen) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = dp(12)
+                }
+            }
+            val brightSlider = HyperOsPillSlider(
+                context = displayContext,
+                iconRes = R.drawable.ic_tile_brightness,
+                initialValue = liveStates.brightnessFraction,
+                onValueChange = { SystemActionExecutor.setBrightness(displayContext, it) }
             )
-            panel.addView(
-                buildSliderCard(
-                    label = "Громкость",
-                    initial = liveStates.volumeFraction,
-                    accentColor = accentColor,
-                    onChange = { SystemActionExecutor.setMediaVolume(displayContext, it) }
-                )
+            val volSlider = HyperOsPillSlider(
+                context = displayContext,
+                iconRes = R.drawable.ic_tile_sound,
+                initialValue = liveStates.volumeFraction,
+                onValueChange = { SystemActionExecutor.setMediaVolume(displayContext, it) }
             )
+            if (isCoverScreen) {
+                slidersRow.addView(
+                    brightSlider,
+                    LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(8) }
+                )
+                slidersRow.addView(
+                    volSlider,
+                    LinearLayout.LayoutParams(0, dp(42), 1f)
+                )
+            } else {
+                slidersRow.addView(
+                    brightSlider,
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44)).apply {
+                        bottomMargin = dp(8)
+                    }
+                )
+                slidersRow.addView(
+                    volSlider,
+                    LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(44))
+                )
+            }
+            panel.addView(slidersRow)
         }
 
-        // Scrollable tile grid
+        // Scrollable categorized HyperOS tile grid
         val scroll = ScrollView(displayContext).apply {
             isVerticalScrollBarEnabled = false
         }
+        val contentColumn = LinearLayout(displayContext).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
         val activeTiles = layoutConfig.activeTileIds.mapNotNull { state.tileById(it) }
-        val columns = if (isCoverScreen && layoutConfig.compactMode) 4 else layoutConfig.gridColumns.coerceIn(3, 4)
+        val columns = if (compact) 4 else layoutConfig.gridColumns.coerceIn(3, 4)
+        val groupedSections = buildGroupedSections(activeTiles, state.categories)
+        val showSectionHeaders = groupedSections.size > 1
 
-        val grid = GridLayout(displayContext).apply {
-            columnCount = columns
-            useDefaultMargins = false
-        }
-
-        activeTiles.forEach { tile ->
-            val tileView = buildTileButton(
-                tile = tile,
-                liveStates = liveStates,
-                accentColor = accentColor,
-                cardRadius = cardRadius,
-                compact = isCoverScreen && layoutConfig.compactMode,
-                dnsConfig = state.dnsConfig,
-                longPressEnabled = state.coverSettings.longPressOpensSettings
-            )
-            val lp = GridLayout.LayoutParams().apply {
-                width = 0
-                height = if (isCoverScreen && layoutConfig.compactMode) dp(64) else dp(78)
-                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                setMargins(dp(4), dp(4), dp(4), dp(4))
+        groupedSections.forEachIndexed { sectionIndex, (categoryTitle, sectionTiles) ->
+            if (showSectionHeaders) {
+                val sectionHeader = TextView(displayContext).apply {
+                    text = categoryTitle
+                    setTextColor(Color.argb(165, 200, 210, 226))
+                    textSize = if (compact) 11f else 12f
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setPadding(dp(6), if (sectionIndex == 0) dp(2) else dp(10), dp(6), dp(6))
+                }
+                contentColumn.addView(sectionHeader)
             }
-            grid.addView(tileView, lp)
+
+            val grid = GridLayout(displayContext).apply {
+                columnCount = columns
+                useDefaultMargins = false
+            }
+
+            sectionTiles.forEach { tile ->
+                val tileView = buildHyperOsTile(
+                    tile = tile,
+                    liveStates = liveStates,
+                    accentColor = accentColor,
+                    tileShape = appearance.tileShape,
+                    compact = compact,
+                    dnsConfig = state.dnsConfig,
+                    longPressEnabled = state.coverSettings.longPressOpensSettings
+                )
+                val lp = GridLayout.LayoutParams().apply {
+                    width = 0
+                    height = GridLayout.LayoutParams.WRAP_CONTENT
+                    columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    setMargins(dp(3), dp(4), dp(3), dp(8))
+                }
+                grid.addView(tileView, lp)
+            }
+
+            // Fill remaining cells in the last row so GridLayout columns stay evenly aligned
+            val remainder = sectionTiles.size % columns
+            if (remainder != 0) {
+                repeat(columns - remainder) {
+                    val spacer = View(displayContext)
+                    val lp = GridLayout.LayoutParams().apply {
+                        width = 0
+                        height = dp(1)
+                        columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                    }
+                    grid.addView(spacer, lp)
+                }
+            }
+
+            contentColumn.addView(
+                grid,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+            )
         }
 
-        scroll.addView(grid)
+        scroll.addView(contentColumn)
         panel.addView(
             scroll,
             LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
+                0,
+                1f
             )
         )
+
+        // Subtle HyperOS bottom pill handle to dismiss
+        val handleWrap = FrameLayout(displayContext).apply {
+            setPadding(0, dp(8), 0, dp(2))
+            setOnClickListener { dismiss() }
+        }
+        val handlePill = View(displayContext).apply {
+            background = GradientDrawable().apply {
+                setColor(Color.argb(95, 255, 255, 255))
+                cornerRadius = dpf(3f)
+            }
+            layoutParams = FrameLayout.LayoutParams(dp(44), dp(5), Gravity.CENTER)
+        }
+        handleWrap.addView(handlePill)
+        panel.addView(handleWrap)
 
         root.addView(
             panel,
             FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
                 Gravity.TOP
             )
         )
+
+        var windowFlags = WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            WindowManager.LayoutParams.FLAG_DIM_BEHIND
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            windowFlags = windowFlags or WindowManager.LayoutParams.FLAG_BLUR_BEHIND
+        }
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_DIM_BEHIND,
+            windowFlags,
             PixelFormat.TRANSLUCENT
         ).apply {
-            dimAmount = 0.35f
+            dimAmount = 0.25f
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                blurBehindRadius = dp(24)
+                blurBehindRadius = dp(48)
             }
         }
 
         runCatching {
             windowManager.addView(root, params)
             rootView = root
+            root.animate().alpha(1f).setDuration(150L).start()
         }
     }
 
-    private fun buildSliderCard(
-        label: String,
-        initial: Float,
-        accentColor: Int,
-        onChange: (Float) -> Unit
-    ): View {
-        val container = LinearLayout(displayContext).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(6), dp(12), dp(6))
-            background = GradientDrawable().apply {
-                setColor(Color.argb(38, 255, 255, 255))
-                cornerRadius = dp(16).toFloat()
+    private fun buildGroupedSections(
+        activeTiles: List<TileItem>,
+        categories: List<TileCategory>
+    ): List<Pair<String, List<TileItem>>> {
+        val result = mutableListOf<Pair<String, List<TileItem>>>()
+        val placedIds = mutableSetOf<String>()
+
+        categories.forEach { cat ->
+            val tilesInCat = activeTiles.filter {
+                it.id !in placedIds && (it.categoryId == cat.id || it.id in cat.tileIds)
             }
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = dp(8)
+            if (tilesInCat.isNotEmpty()) {
+                result.add(cat.name to tilesInCat)
+                placedIds.addAll(tilesInCat.map { it.id })
             }
         }
 
-        val title = TextView(displayContext).apply {
-            text = label
-            setTextColor(Color.argb(220, 240, 246, 255))
-            textSize = 12f
-            layoutParams = LinearLayout.LayoutParams(dp(74), LinearLayout.LayoutParams.WRAP_CONTENT)
+        val remaining = activeTiles.filter { it.id !in placedIds }
+        if (remaining.isNotEmpty()) {
+            result.add("Прочее" to remaining)
         }
-
-        val seekBar = SeekBar(displayContext).apply {
-            max = 100
-            progress = (initial * 100).roundToInt().coerceIn(0, 100)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, value: Int, fromUser: Boolean) {
-                    if (fromUser) onChange(value / 100f)
-                }
-                override fun onStartTrackingTouch(sb: SeekBar?) = Unit
-                override fun onStopTrackingTouch(sb: SeekBar?) = Unit
-            })
-        }
-        seekBar.thumb?.setTint(accentColor)
-        seekBar.progressDrawable?.setTint(accentColor)
-
-        container.addView(title)
-        container.addView(seekBar)
-        return container
+        return result
     }
 
-    private fun buildTileButton(
+    @SuppressLint("ClickableViewAccessibility")
+    private fun buildHyperOsTile(
         tile: TileItem,
         liveStates: LiveSystemStates,
         accentColor: Int,
-        cardRadius: Float,
+        tileShape: TileShape,
         compact: Boolean,
-        dnsConfig: com.solumcrabro.tiledeck.data.DnsConfig,
+        dnsConfig: DnsConfig,
         longPressEnabled: Boolean
     ): View {
         val isActive = liveStates.isActive(tile.actionType)
-        val tileCard = LinearLayout(displayContext).apply {
+        val isApp = tile.actionType == TileActionType.APP_LAUNCH && !tile.packageName.isNullOrBlank()
+        val circleSize = if (compact) dp(52) else dp(58)
+        val cornerRadius = when (tileShape) {
+            TileShape.CIRCLE -> circleSize / 2f
+            TileShape.PILL -> dp(22).toFloat()
+            TileShape.ROUNDED -> dp(16).toFloat()
+        }
+
+        val wrapper = LinearLayout(displayContext).apply {
             orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(dp(6), dp(6), dp(6), dp(6))
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(2), dp(2), dp(2), dp(2))
+        }
+
+        val iconHolder = FrameLayout(displayContext).apply {
+            layoutParams = LinearLayout.LayoutParams(circleSize, circleSize)
             background = GradientDrawable().apply {
-                setColor(if (isActive) accentColor else Color.argb(44, 255, 255, 255))
-                cornerRadius = cardRadius
-                setStroke(dp(1), Color.argb(if (isActive) 80 else 36, 255, 255, 255))
+                setColor(
+                    when {
+                        isApp -> Color.argb(60, 255, 255, 255)
+                        isActive -> Color.rgb(242, 244, 248) // Crisp HyperOS white active circle
+                        else -> Color.argb(215, 44, 47, 55) // Deep HyperOS charcoal inactive circle
+                    }
+                )
+                this.cornerRadius = cornerRadius
+            }
+            clipToOutline = true
+            outlineProvider = object : ViewOutlineProvider() {
+                override fun getOutline(view: View, outline: Outline) {
+                    outline.setRoundRect(0, 0, view.width, view.height, cornerRadius)
+                }
             }
         }
 
-        val badge = TextView(displayContext).apply {
-            text = tileShortSymbol(tile.actionType)
-            setTextColor(Color.WHITE)
-            textSize = if (compact) 13f else 15f
-            typeface = Typeface.DEFAULT_BOLD
-            gravity = Gravity.CENTER
+        val iconView = ImageView(displayContext).apply {
+            scaleType = ImageView.ScaleType.FIT_CENTER
         }
+
+        val appDrawable = if (isApp) {
+            runCatching {
+                displayContext.packageManager.getApplicationIcon(tile.packageName!!)
+            }.getOrNull()
+        } else {
+            null
+        }
+
+        if (appDrawable != null) {
+            iconView.setImageDrawable(appDrawable)
+            iconView.layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        } else {
+            val drawable = ContextCompat.getDrawable(displayContext, iconResFor(tile.actionType))?.mutate()
+            drawable?.setTint(if (isActive) accentColor else Color.rgb(242, 245, 250))
+            iconView.setImageDrawable(drawable)
+            val iconPx = if (compact) dp(24) else dp(26)
+            iconView.layoutParams = FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER)
+        }
+
+        iconHolder.addView(iconView)
 
         val label = TextView(displayContext).apply {
             text = if (tile.actionType == TileActionType.PRIVATE_DNS) {
@@ -279,18 +400,26 @@ class DeckOverlayController(
             } else {
                 tile.title
             }
-            setTextColor(Color.WHITE)
-            textSize = if (compact) 10f else 11.5f
+            setTextColor(Color.argb(235, 238, 242, 248))
+            textSize = if (compact) 10.5f else 11.5f
             maxLines = 1
             ellipsize = TextUtils.TruncateAt.END
             gravity = Gravity.CENTER
-            setPadding(0, dp(3), 0, 0)
+            setPadding(dp(2), dp(5), dp(2), 0)
         }
 
-        tileCard.addView(badge)
-        tileCard.addView(label)
+        wrapper.addView(iconHolder)
+        wrapper.addView(label)
 
-        tileCard.setOnClickListener {
+        wrapper.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> v.alpha = 0.72f
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> v.alpha = 1f
+            }
+            false
+        }
+
+        wrapper.setOnClickListener {
             val closesPanel = tile.actionType == TileActionType.WIFI_DIRECT ||
                 tile.actionType == TileActionType.HOTSPOT ||
                 tile.actionType == TileActionType.APP_LAUNCH ||
@@ -300,19 +429,19 @@ class DeckOverlayController(
             if (closesPanel) {
                 dismiss()
             } else {
-                handler.postDelayed({ refreshInPlace() }, 260L)
+                handler.postDelayed({ refreshInPlace() }, 240L)
             }
         }
 
         if (longPressEnabled) {
-            tileCard.setOnLongClickListener {
+            wrapper.setOnLongClickListener {
                 val handled = SystemActionExecutor.executeLongPress(displayContext, tile, displayId)
                 if (handled) dismiss()
                 handled
             }
         }
 
-        return tileCard
+        return wrapper
     }
 
     private fun refreshInPlace() {
@@ -328,26 +457,85 @@ class DeckOverlayController(
         if (notifyCallback) onDismissed()
     }
 
-    private fun tileShortSymbol(type: TileActionType): String = when (type) {
-        TileActionType.WIFI -> "Wi‑Fi"
-        TileActionType.MOBILE_DATA -> "4G/5G"
-        TileActionType.BLUETOOTH -> "BT"
-        TileActionType.HOTSPOT -> "AP"
-        TileActionType.PRIVATE_DNS -> "DNS"
-        TileActionType.WIFI_DIRECT -> "P2P"
-        TileActionType.FLASHLIGHT -> "Свет"
-        TileActionType.AIRPLANE -> "Полёт"
-        TileActionType.NFC -> "NFC"
-        TileActionType.AUTO_BRIGHTNESS -> "Авто"
-        TileActionType.BRIGHTNESS_CYCLE -> "Ярк."
-        TileActionType.SOUND_MODE -> "Звук"
-        TileActionType.VIBRATE -> "Вибро"
-        TileActionType.MEDIA_PLAYER -> "▶‖"
-        TileActionType.SCREENSHOT -> "Скрин"
-        TileActionType.SCREEN_RECORD -> "REC"
-        TileActionType.READING_MODE -> "Чтен."
-        TileActionType.BATTERY_SAVER -> "Эко"
-        TileActionType.AUTO_ROTATE -> "Пов."
-        TileActionType.APP_LAUNCH -> "APP"
+    @DrawableRes
+    private fun iconResFor(type: TileActionType): Int = when (type) {
+        TileActionType.WIFI -> R.drawable.ic_tile_wifi
+        TileActionType.MOBILE_DATA -> R.drawable.ic_tile_mobile_data
+        TileActionType.BLUETOOTH -> R.drawable.ic_tile_bluetooth
+        TileActionType.HOTSPOT -> R.drawable.ic_tile_hotspot
+        TileActionType.PRIVATE_DNS -> R.drawable.ic_tile_dns
+        TileActionType.WIFI_DIRECT -> R.drawable.ic_tile_wifi_direct
+        TileActionType.FLASHLIGHT -> R.drawable.ic_tile_flashlight
+        TileActionType.AIRPLANE -> R.drawable.ic_tile_airplane
+        TileActionType.NFC -> R.drawable.ic_tile_nfc
+        TileActionType.AUTO_BRIGHTNESS, TileActionType.BRIGHTNESS_CYCLE -> R.drawable.ic_tile_brightness
+        TileActionType.SOUND_MODE -> R.drawable.ic_tile_sound
+        TileActionType.VIBRATE -> R.drawable.ic_tile_vibrate
+        TileActionType.MEDIA_PLAYER -> R.drawable.ic_tile_media
+        TileActionType.SCREENSHOT -> R.drawable.ic_tile_screenshot
+        TileActionType.SCREEN_RECORD -> R.drawable.ic_tile_record
+        TileActionType.READING_MODE -> R.drawable.ic_tile_reading
+        TileActionType.BATTERY_SAVER -> R.drawable.ic_tile_battery
+        TileActionType.AUTO_ROTATE -> R.drawable.ic_tile_rotate
+        TileActionType.APP_LAUNCH -> R.drawable.ic_tile_app
+    }
+}
+
+private class HyperOsPillSlider(
+    context: Context,
+    @DrawableRes iconRes: Int,
+    initialValue: Float,
+    private val onValueChange: (Float) -> Unit
+) : View(context) {
+
+    private var value: Float = initialValue.coerceIn(0.05f, 1f)
+    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(205, 44, 48, 56)
+    }
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.rgb(240, 243, 248)
+    }
+    private val rect = RectF()
+    private val iconDrawable = ContextCompat.getDrawable(context, iconRes)?.mutate()
+    private val density = context.resources.displayMetrics.density
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val radius = h / 2f
+
+        rect.set(0f, 0f, w, h)
+        canvas.drawRoundRect(rect, radius, radius, trackPaint)
+
+        val fillWidth = (w * value).coerceAtLeast(h)
+        rect.set(0f, 0f, fillWidth, h)
+        canvas.drawRoundRect(rect, radius, radius, fillPaint)
+
+        iconDrawable?.let { drawable ->
+            val iconSize = (20 * density).roundToInt()
+            val left = ((h - iconSize) / 2f).roundToInt()
+            val top = ((h - iconSize) / 2f).roundToInt()
+            drawable.setTint(Color.rgb(28, 32, 40))
+            drawable.setBounds(left, top, left + iconSize, top + iconSize)
+            drawable.draw(canvas)
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
+                parent?.requestDisallowInterceptTouchEvent(true)
+                val next = (event.x / width.coerceAtLeast(1)).coerceIn(0.05f, 1f)
+                if (next != value) {
+                    value = next
+                    onValueChange(value)
+                    invalidate()
+                }
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
     }
 }

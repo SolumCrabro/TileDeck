@@ -17,7 +17,10 @@ data class DnsStatus(
         get() = when (mode) {
             DnsMode.OFF -> "Выкл"
             DnsMode.OPPORTUNISTIC -> "Авто"
-            DnsMode.HOSTNAME -> hostname.substringBefore('.').ifBlank { "Свой" }
+            DnsMode.HOSTNAME -> hostname
+                .removePrefix("dns.")
+                .substringBefore('.')
+                .ifBlank { "Свой" }
         }
 }
 

@@ -4,12 +4,17 @@ import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.drawable.AdaptiveIconDrawable
+import android.graphics.drawable.Icon
 import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.widget.Toast
+import com.solumcrabro.tiledeck.R
 import com.solumcrabro.tiledeck.TileDeckApp
 import com.solumcrabro.tiledeck.data.DnsMode
 import com.solumcrabro.tiledeck.overlay.TileDeckAccessibilityService
@@ -47,6 +52,13 @@ class PrivateDnsTileService : TileService() {
         val result = PrivateDnsController.cycleDns(this, host)
         if (result.error != null) {
             Toast.makeText(this, result.error, Toast.LENGTH_LONG).show()
+        } else {
+            val msg = when (result.mode) {
+                DnsMode.OFF -> "Private DNS: Выкл"
+                DnsMode.OPPORTUNISTIC -> "Private DNS: Авто"
+                DnsMode.HOSTNAME -> "Private DNS: ${result.hostname.ifBlank { "Свой" }}"
+            }
+            Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
         }
         refreshTile()
     }
@@ -54,7 +66,11 @@ class PrivateDnsTileService : TileService() {
     private fun refreshTile() {
         val tile = qsTile ?: return
         val status = PrivateDnsController.readStatus(this)
-        tile.label = "Private DNS"
+        tile.label = when (status.mode) {
+            DnsMode.OFF -> "DNS: Выкл"
+            DnsMode.OPPORTUNISTIC -> "DNS: Авто"
+            DnsMode.HOSTNAME -> "DNS: ${status.shortLabel}"
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.subtitle = when (status.mode) {
                 DnsMode.OFF -> "Выкл"
@@ -203,8 +219,34 @@ abstract class BaseAppSlotTileService(private val slot: Int) : TileService() {
         qsTile?.apply {
             label = assigned?.title ?: "Слот #$slot"
             state = if (assigned != null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            icon = assigned?.packageName?.let { buildTileAppIcon(it) }
+                ?: Icon.createWithResource(this@BaseAppSlotTileService, R.drawable.ic_tile_app)
             updateTile()
         }
+    }
+
+    private fun buildTileAppIcon(pkg: String): Icon? {
+        return runCatching {
+            val drawable = packageManager.getApplicationIcon(pkg)
+            val targetDrawable = if (drawable is AdaptiveIconDrawable && drawable.foreground != null) {
+                drawable.foreground
+            } else {
+                drawable
+            }
+            val size = 96
+            val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bmp)
+            val inset = if (drawable is AdaptiveIconDrawable) -14 else 6
+            targetDrawable.setBounds(inset, inset, size - inset, size - inset)
+            targetDrawable.draw(canvas)
+            // If corners are fully opaque (non-transparent legacy square icon), avoid solid blob
+            val cornerAlpha = (bmp.getPixel(4, 4) ushr 24) and 0xFF
+            if (cornerAlpha > 240 && drawable !is AdaptiveIconDrawable) {
+                bmp.recycle()
+                return null
+            }
+            Icon.createWithBitmap(bmp)
+        }.getOrNull()
     }
 
     override fun onClick() {

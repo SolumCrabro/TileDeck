@@ -101,8 +101,8 @@ data class ScreenLayoutConfig(
 )
 
 data class AppearanceSettings(
-    val tileShape: TileShape = TileShape.ROUNDED,
-    val glassOpacity: Float = 0.90f,
+    val tileShape: TileShape = TileShape.CIRCLE,
+    val glassOpacity: Float = 0.88f,
     val accentPalette: AccentPalette = AccentPalette.HYPER_BLUE,
     val darkTheme: Boolean = true,
     val enableAnimations: Boolean = true

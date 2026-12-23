@@ -133,6 +133,22 @@ fun ShadeSetupScreen(
         // Live preview card
         item {
             if (selectedProfile == ScreenProfile.INNER) {
+                GlassCard(modifier = Modifier.fillMaxWidth(), opacity = state.appearance.glassOpacity) {
+                    Text(
+                        text = "Родная шторка HyperOS",
+                        color = Color.White,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = "На внутреннем экране используются нативные плитки (Private DNS, Wi-Fi Direct, приложения) прямо в стандартной шторке HyperOS — оверлей здесь не мешает кнопке «Изменить».",
+                        color = HyperTextSecondary,
+                        fontSize = 12.sp,
+                        lineHeight = 17.sp
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
                 InnerShadePreviewCard(
                     activeTiles = activeTiles,
                     showSliders = layout.showSliders,
@@ -145,6 +161,8 @@ fun ShadeSetupScreen(
                     showSliders = layout.showSliders,
                     compactMode = layout.compactMode,
                     avoidCutout = state.coverSettings.avoidCameraCutout,
+                    tileShape = state.appearance.tileShape,
+                    liveStates = liveStates,
                     accent = accent
                 )
             }
@@ -476,96 +494,110 @@ private fun MixFlipCoverPreviewCard(
     showSliders: Boolean,
     compactMode: Boolean,
     avoidCutout: Boolean,
+    tileShape: com.solumcrabro.tiledeck.data.TileShape,
+    liveStates: LiveSystemStates,
     accent: Color
 ) {
+    val tileCorner = when (tileShape) {
+        com.solumcrabro.tiledeck.data.TileShape.CIRCLE -> CircleShape
+        com.solumcrabro.tiledeck.data.TileShape.PILL -> RoundedCornerShape(16.dp)
+        com.solumcrabro.tiledeck.data.TileShape.ROUNDED -> RoundedCornerShape(12.dp)
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Предпросмотр внешнего экрана Mix Flip", color = HyperTextSecondary, fontSize = 12.sp)
+        Text("Предпросмотр внешнего экрана (стиль HyperOS)", color = HyperTextSecondary, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
 
         // Square Xiaomi Mix Flip cover display bezel
         Box(
             modifier = Modifier
-                .fillMaxWidth(0.76f)
-                .aspectRatio(1.02f)
-                .clip(RoundedCornerShape(34.dp))
+                .fillMaxWidth(0.84f)
+                .aspectRatio(0.98f)
+                .clip(RoundedCornerShape(32.dp))
                 .background(
-                    Brush.linearGradient(listOf(Color(0xFF283247), Color(0xFF161C29), Color(0xFF1D2434)))
+                    Brush.verticalGradient(listOf(Color(0xFF1D2028), Color(0xFF14161C)))
                 )
-                .border(3.dp, Color(0xFF94A3B8).copy(alpha = 0.55f), RoundedCornerShape(34.dp))
+                .border(2.5.dp, Color(0xFF94A3B8).copy(alpha = 0.45f), RoundedCornerShape(32.dp))
                 .padding(14.dp)
         ) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Top pills + sliders
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Column(
-                        modifier = Modifier.weight(1.2f),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                // HyperOS horizontal pill sliders matching DeckOverlayController
+                if (showSliders) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        CoverWidePill(
-                            icon = Icons.Rounded.Wifi,
-                            tint = accent,
-                            modifier = Modifier.weight(1f)
-                        )
-                        CoverWidePill(
-                            icon = tileIconFor(com.solumcrabro.tiledeck.data.TileActionType.MOBILE_DATA),
-                            tint = HyperGreen,
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    if (showSliders) {
-                        VerticalSliderPreview(
-                            fraction = 0.65f,
+                        HorizontalPillSliderPreview(
+                            fraction = liveStates.brightnessFraction.coerceIn(0.25f, 1f),
                             icon = Icons.Rounded.BrightnessHigh,
-                            modifier = Modifier.weight(0.55f)
+                            modifier = Modifier.weight(1f)
                         )
-                        VerticalSliderPreview(
-                            fraction = 0.45f,
+                        HorizontalPillSliderPreview(
+                            fraction = liveStates.volumeFraction.coerceIn(0.25f, 1f),
                             icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                            modifier = Modifier.weight(0.55f)
+                            modifier = Modifier.weight(1f)
                         )
                     }
+                    Spacer(Modifier.height(8.dp))
                 }
 
-                Spacer(Modifier.height(8.dp))
-
-                // Middle row of circular tiles
-                val midTiles = activeTiles.drop(2).take(4)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    midTiles.forEachIndexed { idx, tile ->
-                        Box(
-                            modifier = Modifier
-                                .size(if (compactMode) 40.dp else 44.dp)
-                                .clip(CircleShape)
-                                .background(if (idx == 0) Color.White else Color.White.copy(alpha = 0.16f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = tileIconFor(tile.actionType),
-                                contentDescription = tile.title,
-                                tint = if (idx == 0) accent else Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
+                // 2 rows of 4 HyperOS circular tiles with labels below
+                val previewTiles = activeTiles.take(8)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (row in 0..1) {
+                        val rowTiles = previewTiles.drop(row * 4).take(4)
+                        if (rowTiles.isNotEmpty()) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                rowTiles.forEachIndexed { col, tile ->
+                                    val isActive = liveStates.isActive(tile.actionType) || (row == 0 && col < 2)
+                                    Column(
+                                        modifier = Modifier.weight(1f),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(if (compactMode) 40.dp else 46.dp)
+                                                .clip(tileCorner)
+                                                .background(
+                                                    if (isActive) Color(0xFFF2F4F8) else Color(0xFF2C2F37)
+                                                ),
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = tileIconFor(tile.actionType),
+                                                contentDescription = tile.title,
+                                                tint = if (isActive) accent else Color(0xFFF2F4F8),
+                                                modifier = Modifier.size(if (compactMode) 19.dp else 21.dp)
+                                            )
+                                        }
+                                        Spacer(Modifier.height(3.dp))
+                                        Text(
+                                            text = tile.title,
+                                            color = Color(0xFFE6EBF2),
+                                            fontSize = 9.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                                repeat(4 - rowTiles.size) {
+                                    Spacer(Modifier.weight(1f))
+                                }
+                            }
                         }
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
-
-                // Bottom row: Dual Camera Module (left) + extra tiles (right)
+                // Bottom row: Dual Camera Module cutout + handle
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -580,33 +612,55 @@ private fun MixFlipCoverPreviewCard(
                             CameraLensPreview()
                             Box(
                                 modifier = Modifier
-                                    .size(8.dp)
+                                    .size(7.dp)
                                     .clip(CircleShape)
                                     .background(Color(0xFFE2E8F0))
                             )
                         }
+                    } else {
+                        Spacer(Modifier.width(1.dp))
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        activeTiles.drop(6).take(2).forEach { tile ->
-                            Box(
-                                modifier = Modifier
-                                    .size(if (compactMode) 38.dp else 42.dp)
-                                    .clip(CircleShape)
-                                    .background(Color.White.copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = tileIconFor(tile.actionType),
-                                    contentDescription = tile.title,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        }
-                    }
+                    Box(
+                        modifier = Modifier
+                            .width(34.dp)
+                            .height(4.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.35f))
+                    )
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun HorizontalPillSliderPreview(
+    fraction: Float,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .height(32.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF2C3038)),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(fraction.coerceIn(0.3f, 1f))
+                .clip(RoundedCornerShape(16.dp))
+                .background(Color(0xFFF0F3F8))
+        )
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = Color(0xFF1C2028),
+            modifier = Modifier
+                .padding(start = 8.dp)
+                .size(16.dp)
+        )
     }
 }
 

@@ -51,13 +51,19 @@ class TileDeckAccessibilityService : AccessibilityService() {
         val activeDisplay = resolveActiveDisplay()
         val isCover = isLikelyCoverDisplay(activeDisplay)
 
+        if (!isCover) {
+            removeSecondSwipeTrigger()
+            removeEdgeTrigger()
+            return
+        }
+
         val wantsDoubleSwipe = settings.triggerMode == CoverTriggerMode.DOUBLE_SWIPE_DOWN ||
             settings.triggerMode == CoverTriggerMode.BOTH
 
         if (pkg == "com.android.systemui" && isNotificationShadeEvent(event)) {
             lastSystemUiActiveAt = System.currentTimeMillis()
             if (wantsDoubleSwipe) {
-                attachSecondSwipeTrigger(activeDisplay, isCover)
+                attachSecondSwipeTrigger(activeDisplay, isCover = true)
             }
         } else if (pkg != packageName && System.currentTimeMillis() - lastSystemUiActiveAt > 400L) {
             removeSecondSwipeTrigger()
@@ -67,12 +73,12 @@ class TileDeckAccessibilityService : AccessibilityService() {
             settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_LEFT ||
             settings.triggerMode == CoverTriggerMode.BOTH
 
-        if (wantsEdge && isCover) {
+        if (wantsEdge) {
             attachEdgeTrigger(
                 activeDisplay,
                 leftSide = settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_LEFT
             )
-        } else if (!wantsEdge || !isCover) {
+        } else {
             removeEdgeTrigger()
         }
     }

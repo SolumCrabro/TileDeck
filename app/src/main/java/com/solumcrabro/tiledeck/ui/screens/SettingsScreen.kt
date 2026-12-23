@@ -114,10 +114,15 @@ fun SettingsScreen(
             )
         }
 
-        // 1. Внешний вид и кастомизация
+        // 1. Внешний вид панели (внешний экран)
         item {
             GlassCard(modifier = Modifier.fillMaxWidth(), opacity = state.appearance.glassOpacity) {
-                SectionTitle("Внешний вид и кастомизация")
+                SectionTitle("Внешний вид панели (внешний экран)")
+                Text(
+                    text = "Стиль бесшовной HyperOS-панели для внешнего экрана Mix Flip",
+                    color = HyperTextSecondary,
+                    fontSize = 12.sp
+                )
                 Spacer(Modifier.height(10.dp))
 
                 Text("Форма плиток", color = HyperTextSecondary, fontSize = 12.sp)
@@ -200,6 +205,12 @@ fun SettingsScreen(
         item {
             GlassCard(modifier = Modifier.fillMaxWidth(), opacity = state.appearance.glassOpacity) {
                 SectionTitle("Второй экран (Xiaomi Mix Flip)")
+                Text(
+                    text = "На внутреннем экране работает родная шторка HyperOS с нативными плитками. Дополнительная панель активна только на внешнем экране.",
+                    color = HyperTextSecondary,
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp
+                )
                 Spacer(Modifier.height(10.dp))
 
                 SettingsSwitchRow(
