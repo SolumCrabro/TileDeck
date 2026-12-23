@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
@@ -19,11 +20,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewOutlineProvider
 import android.view.WindowManager
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
@@ -131,6 +134,7 @@ class DeckOverlayController(
             }
             val brightSlider = HyperOsPillSlider(
                 context = displayContext,
+                label = "Яркость",
                 iconRes = R.drawable.ic_tile_brightness,
                 initialValue = liveStates.brightnessFraction,
                 minValue = 0.05f,
@@ -138,6 +142,7 @@ class DeckOverlayController(
             )
             val volSlider = HyperOsPillSlider(
                 context = displayContext,
+                label = "Громкость",
                 iconRes = R.drawable.ic_tile_sound,
                 initialValue = liveStates.volumeFraction,
                 minValue = 0f,
@@ -485,6 +490,7 @@ class DeckOverlayController(
 
 private class HyperOsPillSlider(
     context: Context,
+    label: String,
     @DrawableRes iconRes: Int,
     initialValue: Float,
     private val minValue: Float = 0f,
@@ -492,6 +498,44 @@ private class HyperOsPillSlider(
 ) : View(context) {
 
     private var value: Float = initialValue.coerceIn(minValue, 1f)
+
+    init {
+        contentDescription = label
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
+
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        info.className = SeekBar::class.java.name
+        info.rangeInfo = AccessibilityNodeInfo.RangeInfo.obtain(
+            AccessibilityNodeInfo.RangeInfo.RANGE_TYPE_PERCENT,
+            minValue * 100f,
+            100f,
+            value * 100f
+        )
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+        info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
+        val next = when (action) {
+            AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> (value + 0.1f).coerceIn(minValue, 1f)
+            AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> (value - 0.1f).coerceIn(minValue, 1f)
+            AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id -> {
+                val pct = arguments?.getFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, value * 100f)
+                    ?: (value * 100f)
+                (pct / 100f).coerceIn(minValue, 1f)
+            }
+            else -> return super.performAccessibilityAction(action, arguments)
+        }
+        if (next != value) {
+            value = next
+            onValueChange(value)
+            invalidate()
+        }
+        return true
+    }
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.argb(205, 44, 48, 56)
     }
