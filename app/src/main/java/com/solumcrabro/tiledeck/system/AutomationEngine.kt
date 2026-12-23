@@ -102,6 +102,18 @@ class AutomationEngine(
         pendingReverts.clear()
     }
 
+    fun restoreAndClear(context: Context) {
+        cancelAllPending()
+        val appCtx = context.applicationContext
+        val entries = activeByAction.entries.toList()
+        activeByAction.clear()
+        entries.forEach { (actionType, entry) ->
+            if (entry.rule.restoreOnExit) {
+                restoreSnapshot(appCtx, actionType, entry.previousSnapshot)
+            }
+        }
+    }
+
     companion object {
         fun isTransientPackage(pkg: String, ownPackage: String): Boolean {
             val lower = pkg.lowercase()

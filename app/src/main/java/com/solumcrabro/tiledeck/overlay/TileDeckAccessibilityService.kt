@@ -98,7 +98,7 @@ class TileDeckAccessibilityService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        automationEngine.cancelAllPending()
+        automationEngine.restoreAndClear(this)
         dismissDeckOverlay()
         removeSecondSwipeTrigger()
         removeEdgeTrigger()
