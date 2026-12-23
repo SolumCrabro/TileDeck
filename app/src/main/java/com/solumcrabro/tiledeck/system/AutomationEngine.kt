@@ -273,7 +273,7 @@ class AutomationEngine(
             }
             AutomationActionType.BRIGHTNESS -> {
                 val b = snapshot as? ActionSnapshot.Brightness ?: return
-                val clamped = b.value.coerceIn(10, 255)
+                val clamped = b.value.coerceIn(0, 255)
                 if (Settings.System.canWrite(context)) {
                     runCatching {
                         Settings.System.putInt(
