@@ -91,6 +91,8 @@ class AutomationEngine(
         }
     }
 
+    fun hasActiveRules(): Boolean = activeByAction.isNotEmpty() || pendingReverts.isNotEmpty()
+
     fun cancelAllPending() {
         pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
         pendingReverts.clear()

@@ -46,7 +46,7 @@ class TileDeckAccessibilityService : AccessibilityService() {
         val appState = TileDeckApp.instance.repository.state.value
 
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
-            appState.automationRules.isNotEmpty()
+            (appState.automationRules.isNotEmpty() || automationEngine.hasActiveRules())
         ) {
             automationEngine.onForegroundPackageChanged(this, pkg, appState.automationRules)
         }
