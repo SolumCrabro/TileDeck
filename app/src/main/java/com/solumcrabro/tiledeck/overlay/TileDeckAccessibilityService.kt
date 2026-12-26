@@ -508,7 +508,7 @@ class TileDeckAccessibilityService : AccessibilityService() {
         val ratio = longSide.toFloat() / shortSide.toFloat()
         val density = metrics.density.coerceAtLeast(1f)
         val longSideDp = longSide / density
-        return ratio < 1.50f || longSideDp < 580f
+        return ratio < 1.50f && longSideDp < 580f
     }
 
     private fun updateDiagnostics(display: Display, isCover: Boolean) {
