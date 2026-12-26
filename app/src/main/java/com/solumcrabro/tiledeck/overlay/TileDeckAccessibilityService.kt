@@ -483,15 +483,19 @@ class TileDeckAccessibilityService : AccessibilityService() {
     private fun resolveActiveDisplay(): Display {
         val dm = displayManager ?: (getSystemService(Context.DISPLAY_SERVICE) as DisplayManager)
         val displays = dm.displays
-        val activeSecondary = displays.firstOrNull {
-            it.displayId != Display.DEFAULT_DISPLAY &&
-                (it.state == Display.STATE_ON ||
-                    it.state == Display.STATE_DOZE ||
-                    it.state == Display.STATE_DOZE_SUSPEND)
+        val defaultDisplay = displays.firstOrNull { it.displayId == Display.DEFAULT_DISPLAY }
+        val onSecondary = displays.firstOrNull {
+            it.displayId != Display.DEFAULT_DISPLAY && it.state == Display.STATE_ON
         }
-        return activeSecondary
-            ?: displays.firstOrNull { it.displayId == Display.DEFAULT_DISPLAY }
-            ?: displays.first()
+        if (onSecondary != null) return onSecondary
+        if (defaultDisplay != null && defaultDisplay.state == Display.STATE_ON) {
+            return defaultDisplay
+        }
+        val dozingSecondary = displays.firstOrNull {
+            it.displayId != Display.DEFAULT_DISPLAY &&
+                (it.state == Display.STATE_DOZE || it.state == Display.STATE_DOZE_SUSPEND)
+        }
+        return dozingSecondary ?: defaultDisplay ?: displays.first()
     }
 
     private fun isLikelyCoverDisplay(display: Display): Boolean {
