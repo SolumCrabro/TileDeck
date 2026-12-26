@@ -82,9 +82,9 @@ class DeckOverlayController(
 
         val panel = LinearLayout(displayContext).apply {
             orientation = LinearLayout.VERTICAL
-            val padH = if (isCoverScreen) dp(14) else dp(20)
-            val padTop = if (isCoverScreen) dp(14) else dp(46)
-            val padBottom = if (isCoverScreen && state.coverSettings.avoidCameraCutout) dp(40) else dp(22)
+            val padH = if (isCoverScreen) dp(10) else dp(20)
+            val padTop = if (isCoverScreen) dp(12) else dp(46)
+            val padBottom = if (isCoverScreen) dp(12) else dp(22)
             setPadding(padH, padTop, padH, padBottom)
             isClickable = true
         }
@@ -342,21 +342,41 @@ class DeckOverlayController(
     ): View {
         val isActive = liveStates.isActive(tile.actionType)
         val isApp = tile.actionType == TileActionType.APP_LAUNCH && !tile.packageName.isNullOrBlank()
-        val circleSize = if (compact) dp(52) else dp(58)
-        val cornerRadius = when (tileShape) {
-            TileShape.CIRCLE -> circleSize / 2f
-            TileShape.PILL -> dp(22).toFloat()
-            TileShape.ROUNDED -> dp(16).toFloat()
+        val desiredSize = when {
+            isCoverScreen && compact -> dp(46)
+            isCoverScreen -> dp(50)
+            else -> dp(58)
+        }
+        val fixedCornerRadius = when (tileShape) {
+            TileShape.CIRCLE -> desiredSize / 2f
+            TileShape.PILL -> dp(20).toFloat()
+            TileShape.ROUNDED -> dp(14).toFloat()
         }
 
         val wrapper = LinearLayout(displayContext).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+            clipToPadding = false
             setPadding(dp(2), dp(2), dp(2), dp(2))
         }
 
-        val iconHolder = FrameLayout(displayContext).apply {
-            layoutParams = LinearLayout.LayoutParams(circleSize, circleSize)
+        val iconHolder = object : FrameLayout(displayContext) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val maxWidth = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) {
+                    desiredSize
+                } else {
+                    MeasureSpec.getSize(widthMeasureSpec)
+                }
+                val size = minOf(desiredSize, maxWidth).coerceAtLeast(dp(36))
+                val exact = MeasureSpec.makeMeasureSpec(size, MeasureSpec.EXACTLY)
+                super.onMeasure(exact, exact)
+            }
+        }.apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                desiredSize
+            )
             background = GradientDrawable().apply {
                 setColor(
                     when {
@@ -365,12 +385,20 @@ class DeckOverlayController(
                         else -> Color.argb(215, 44, 47, 55) // Deep HyperOS charcoal inactive circle
                     }
                 )
-                this.cornerRadius = cornerRadius
+                if (tileShape == TileShape.CIRCLE) {
+                    shape = GradientDrawable.OVAL
+                } else {
+                    this.cornerRadius = fixedCornerRadius
+                }
             }
             clipToOutline = true
             outlineProvider = object : ViewOutlineProvider() {
                 override fun getOutline(view: View, outline: Outline) {
-                    outline.setRoundRect(0, 0, view.width, view.height, cornerRadius)
+                    if (tileShape == TileShape.CIRCLE) {
+                        outline.setOval(0, 0, view.width, view.height)
+                    } else {
+                        outline.setRoundRect(0, 0, view.width, view.height, fixedCornerRadius)
+                    }
                 }
             }
         }

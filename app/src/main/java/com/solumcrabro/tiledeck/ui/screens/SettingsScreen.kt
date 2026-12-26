@@ -266,7 +266,7 @@ fun SettingsScreen(
                 Spacer(Modifier.height(10.dp))
                 SettingsSwitchRow(
                     title = "Учитывать блок камер Mix Flip",
-                    subtitle = "Свободная зона внизу слева под модули камер",
+                    subtitle = "Вертикальный блок камер справа внизу на внешнем экране",
                     checked = state.coverSettings.avoidCameraCutout,
                     onCheckedChange = onSetAvoidCameraCutout
                 )

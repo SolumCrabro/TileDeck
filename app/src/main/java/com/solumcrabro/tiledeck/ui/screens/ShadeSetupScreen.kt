@@ -511,122 +511,155 @@ private fun MixFlipCoverPreviewCard(
         Text("Предпросмотр внешнего экрана (стиль HyperOS)", color = HyperTextSecondary, fontSize = 12.sp)
         Spacer(Modifier.height(10.dp))
 
-        // Square Xiaomi Mix Flip cover display bezel
+        // Square Xiaomi Mix Flip cover display bezel (70% left panel + 30% right widget & vertical dual cameras)
         Box(
             modifier = Modifier
-                .fillMaxWidth(0.84f)
-                .aspectRatio(0.98f)
+                .fillMaxWidth(0.86f)
+                .aspectRatio(0.95f)
                 .clip(RoundedCornerShape(32.dp))
                 .background(
                     Brush.verticalGradient(listOf(Color(0xFF1D2028), Color(0xFF14161C)))
                 )
                 .border(2.5.dp, Color(0xFF94A3B8).copy(alpha = 0.45f), RoundedCornerShape(32.dp))
-                .padding(14.dp)
+                .padding(12.dp)
         ) {
-            Column(
+            Row(
                 modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                // HyperOS horizontal pill sliders matching DeckOverlayController
-                if (showSliders) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        HorizontalPillSliderPreview(
-                            fraction = liveStates.brightnessFraction.coerceIn(0.25f, 1f),
-                            icon = Icons.Rounded.BrightnessHigh,
-                            modifier = Modifier.weight(1f)
-                        )
-                        HorizontalPillSliderPreview(
-                            fraction = liveStates.volumeFraction.coerceIn(0.25f, 1f),
-                            icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                            modifier = Modifier.weight(1f)
-                        )
+                // Left active HyperOS cover panel area
+                Column(
+                    modifier = Modifier
+                        .weight(if (avoidCutout) 0.72f else 1f)
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.SpaceBetween
+                ) {
+                    // HyperOS horizontal pill sliders matching DeckOverlayController
+                    if (showSliders) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            HorizontalPillSliderPreview(
+                                fraction = liveStates.brightnessFraction.coerceIn(0.25f, 1f),
+                                icon = Icons.Rounded.BrightnessHigh,
+                                modifier = Modifier.weight(1f)
+                            )
+                            HorizontalPillSliderPreview(
+                                fraction = liveStates.volumeFraction.coerceIn(0.25f, 1f),
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        Spacer(Modifier.height(6.dp))
                     }
-                    Spacer(Modifier.height(8.dp))
-                }
 
-                // 2 rows of 4 HyperOS circular tiles with labels below
-                val previewTiles = activeTiles.take(8)
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (row in 0..1) {
-                        val rowTiles = previewTiles.drop(row * 4).take(4)
-                        if (rowTiles.isNotEmpty()) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                rowTiles.forEachIndexed { col, tile ->
-                                    val isActive = liveStates.isActive(tile.actionType) || (row == 0 && col < 2)
-                                    Column(
-                                        modifier = Modifier.weight(1f),
-                                        horizontalAlignment = Alignment.CenterHorizontally
-                                    ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(if (compactMode) 40.dp else 46.dp)
-                                                .clip(tileCorner)
-                                                .background(
-                                                    if (isActive) Color(0xFFF2F4F8) else Color(0xFF2C2F37)
-                                                ),
-                                            contentAlignment = Alignment.Center
+                    // 2 rows of 4 HyperOS circular tiles with labels below
+                    val previewTiles = activeTiles.take(8)
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (row in 0..1) {
+                            val rowTiles = previewTiles.drop(row * 4).take(4)
+                            if (rowTiles.isNotEmpty()) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    rowTiles.forEachIndexed { col, tile ->
+                                        val isActive = liveStates.isActive(tile.actionType) || (row == 0 && col < 2)
+                                        Column(
+                                            modifier = Modifier.weight(1f),
+                                            horizontalAlignment = Alignment.CenterHorizontally
                                         ) {
-                                            Icon(
-                                                imageVector = tileIconFor(tile.actionType),
-                                                contentDescription = tile.title,
-                                                tint = if (isActive) accent else Color(0xFFF2F4F8),
-                                                modifier = Modifier.size(if (compactMode) 19.dp else 21.dp)
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(if (compactMode) 34.dp else 38.dp)
+                                                    .clip(tileCorner)
+                                                    .background(
+                                                        if (isActive) Color(0xFFF2F4F8) else Color(0xFF2C2F37)
+                                                    ),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Icon(
+                                                    imageVector = tileIconFor(tile.actionType),
+                                                    contentDescription = tile.title,
+                                                    tint = if (isActive) accent else Color(0xFFF2F4F8),
+                                                    modifier = Modifier.size(if (compactMode) 16.dp else 18.dp)
+                                                )
+                                            }
+                                            Spacer(Modifier.height(3.dp))
+                                            Text(
+                                                text = tile.title,
+                                                color = Color(0xFFE6EBF2),
+                                                fontSize = 8.5.sp,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis
                                             )
                                         }
-                                        Spacer(Modifier.height(3.dp))
-                                        Text(
-                                            text = tile.title,
-                                            color = Color(0xFFE6EBF2),
-                                            fontSize = 9.sp,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis
-                                        )
                                     }
-                                }
-                                repeat(4 - rowTiles.size) {
-                                    Spacer(Modifier.weight(1f))
+                                    repeat(4 - rowTiles.size) {
+                                        Spacer(Modifier.weight(1f))
+                                    }
                                 }
                             }
                         }
                     }
+
+                    // Bottom pill handle centered in left panel
+                    Box(
+                        modifier = Modifier.fillMaxWidth(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .width(34.dp)
+                                .height(4.dp)
+                                .clip(CircleShape)
+                                .background(Color.White.copy(alpha = 0.35f))
+                        )
+                    }
                 }
 
-                // Bottom row: Dual Camera Module cutout + handle
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (avoidCutout) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalAlignment = Alignment.CenterVertically
+                // Right column: top mini-widget zone + bottom-right vertical dual cameras (Xiaomi Mix Flip)
+                if (avoidCutout) {
+                    Column(
+                        modifier = Modifier
+                            .weight(0.28f)
+                            .fillMaxHeight(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(64.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .background(Color.White.copy(alpha = 0.08f)),
+                            contentAlignment = Alignment.Center
                         ) {
-                            CameraLensPreview()
-                            CameraLensPreview()
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFE2E8F0))
+                            Text(
+                                text = "12:00",
+                                color = Color.White.copy(alpha = 0.7f),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
-                    } else {
-                        Spacer(Modifier.width(1.dp))
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CameraLensPreview()
+                            Box(contentAlignment = Alignment.BottomCenter) {
+                                CameraLensPreview()
+                                Box(
+                                    modifier = Modifier
+                                        .padding(bottom = 6.dp)
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(Color(0xFFE2E8F0))
+                                )
+                            }
+                        }
                     }
-                    Box(
-                        modifier = Modifier
-                            .width(34.dp)
-                            .height(4.dp)
-                            .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.35f))
-                    )
                 }
             }
         }
