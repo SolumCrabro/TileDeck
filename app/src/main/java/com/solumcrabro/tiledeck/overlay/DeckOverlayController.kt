@@ -51,6 +51,7 @@ class DeckOverlayController(
     private val windowManager: WindowManager,
     private val displayId: Int,
     private val isCoverScreen: Boolean,
+    private val windowType: Int = WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
     private val onDismissed: () -> Unit
 ) {
 
@@ -62,7 +63,7 @@ class DeckOverlayController(
     private fun dpf(value: Float): Float = value * density
 
     @SuppressLint("ClickableViewAccessibility")
-    fun show() {
+    fun show(): Result<Unit> {
         val state = TileDeckApp.instance.repository.state.value
         val profile = if (isCoverScreen) ScreenProfile.COVER else ScreenProfile.INNER
         val layoutConfig = state.configFor(profile)
@@ -288,7 +289,7 @@ class DeckOverlayController(
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+            windowType,
             windowFlags,
             PixelFormat.TRANSLUCENT
         ).apply {
@@ -298,7 +299,7 @@ class DeckOverlayController(
             }
         }
 
-        runCatching {
+        return runCatching {
             windowManager.addView(root, params)
             rootView = root
             root.animate().alpha(1f).setDuration(150L).start()

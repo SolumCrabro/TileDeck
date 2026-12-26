@@ -66,6 +66,7 @@ import com.solumcrabro.tiledeck.data.AutomationActionType
 import com.solumcrabro.tiledeck.data.CoverTriggerMode
 import com.solumcrabro.tiledeck.data.TileDeckState
 import com.solumcrabro.tiledeck.data.TileShape
+import com.solumcrabro.tiledeck.overlay.TileDeckAccessibilityService
 import com.solumcrabro.tiledeck.system.AutomationEngine
 import com.solumcrabro.tiledeck.system.InstalledAppInfo
 import com.solumcrabro.tiledeck.system.LiveSystemStates
@@ -268,6 +269,13 @@ fun SettingsScreen(
                     subtitle = "Свободная зона внизу слева под модули камер",
                     checked = state.coverSettings.avoidCameraCutout,
                     onCheckedChange = onSetAvoidCameraCutout
+                )
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    text = "Статус: ${TileDeckAccessibilityService.lastDisplaySummary} · ${TileDeckAccessibilityService.lastOverlayStatus}",
+                    color = HyperTextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
                 )
             }
         }
