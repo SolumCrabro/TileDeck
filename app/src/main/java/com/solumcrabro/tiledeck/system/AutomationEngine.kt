@@ -153,16 +153,16 @@ class AutomationEngine(
 
     fun restoreAndClear(context: Context) {
         val appCtx = context.applicationContext
-        val entries = synchronized(lock) {
-            pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
-            pendingReverts.clear()
-            inGeminiSession = false
-            val copy = activeByAction.entries.toList()
-            activeByAction.clear()
-            copy
-        }
-        if (entries.isEmpty()) return
+        cancelAllPending()
         worker.execute {
+            val entries = synchronized(lock) {
+                pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
+                pendingReverts.clear()
+                inGeminiSession = false
+                val copy = activeByAction.entries.toList()
+                activeByAction.clear()
+                copy
+            }
             entries.forEach { (actionType, entry) ->
                 if (entry.rule.restoreOnExit) {
                     runCatching { restoreSnapshot(appCtx, actionType, entry.previousSnapshot) }
