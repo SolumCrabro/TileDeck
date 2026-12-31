@@ -133,6 +133,29 @@ class TileDeckUnitTest {
             "org.chromium.chrome.browser.ChromeTabbedActivity"
         )
         assertTrue(!leftGeminiToChrome)
+
+        // Gemini rule takes precedence over a later Google app rule for the same action
+        val geminiRule = AutomationRule(
+            id = "r_gemini",
+            appPackage = AutomationEngine.GEMINI_STUB_PACKAGE,
+            appLabel = "Gemini",
+            actionType = AutomationActionType.PRIVATE_DNS,
+            targetValue = "hostname:dns.adguard-dns.com"
+        )
+        val googleRule = AutomationRule(
+            id = "r_google",
+            appPackage = AutomationEngine.GOOGLE_APP_PACKAGE,
+            appLabel = "Google",
+            actionType = AutomationActionType.PRIVATE_DNS,
+            targetValue = "opportunistic"
+        )
+        val selected = AutomationEngine.selectMatchingRules(
+            listOf(geminiRule, googleRule),
+            AutomationEngine.GOOGLE_APP_PACKAGE,
+            "com.google.android.apps.search.assistant.surfaces.voice.robin.main.MainActivity",
+            inGeminiSession = true
+        )
+        assertEquals("r_gemini", selected[AutomationActionType.PRIVATE_DNS]?.id)
     }
 
     @Test

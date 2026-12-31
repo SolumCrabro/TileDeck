@@ -64,10 +64,7 @@ class AutomationEngine(
         rules: List<AutomationRule>
     ) {
         val insideGemini = updateGeminiSession(packageName, className)
-        val enabledRules = rules.filter { it.enabled }
-        val matchingByAction = enabledRules
-            .filter { matchesAppRule(it.appPackage, packageName, className, insideGemini) }
-            .associateBy { it.actionType }
+        val matchingByAction = selectMatchingRules(rules, packageName, className, insideGemini)
 
         // 1. Activate matching rules (or cancel pending revert if user returned in time)
         matchingByAction.forEach { (actionType, rule) ->
@@ -226,6 +223,21 @@ class AutomationEngine(
                 return inGeminiSession || isGeminiClassName(foregroundClass)
             }
             return false
+        }
+
+        fun selectMatchingRules(
+            rules: List<AutomationRule>,
+            foregroundPackage: String,
+            foregroundClass: String,
+            inGeminiSession: Boolean
+        ): Map<AutomationActionType, AutomationRule> {
+            val geminiSpecific = inGeminiSession || isGeminiClassName(foregroundClass)
+            return rules
+                .filter { it.enabled && matchesAppRule(it.appPackage, foregroundPackage, foregroundClass, inGeminiSession) }
+                .sortedBy { rule ->
+                    if (geminiSpecific && rule.appPackage == GEMINI_STUB_PACKAGE) 1 else 0
+                }
+                .associateBy { it.actionType }
         }
 
         fun isTransientPackage(pkg: String, ownPackage: String): Boolean {
