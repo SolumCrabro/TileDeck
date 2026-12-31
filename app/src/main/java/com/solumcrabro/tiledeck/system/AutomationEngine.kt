@@ -108,10 +108,14 @@ class AutomationEngine(
             }
 
             val delayMs = entry.rule.revertDelaySeconds.coerceIn(0, 600) * 1000L
-            val runnable = Runnable {
+            lateinit var runnable: Runnable
+            runnable = Runnable {
                 worker.execute {
                     runCatching {
                         val current = synchronized(lock) {
+                            if (pendingReverts[actionType] !== runnable) {
+                                return@synchronized null
+                            }
                             pendingReverts.remove(actionType)
                             activeByAction.remove(actionType)
                         } ?: return@runCatching
