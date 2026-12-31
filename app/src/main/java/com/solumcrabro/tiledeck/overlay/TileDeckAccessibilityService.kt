@@ -63,21 +63,34 @@ class TileDeckAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
-        displayManager = (getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.also {
-            it.registerDisplayListener(displayListener, mainHandler)
+        runCatching {
+            displayManager = (getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager)?.also {
+                it.registerDisplayListener(displayListener, mainHandler)
+            }
+            refreshTriggers()
+        }.onFailure { err ->
+            lastOverlayStatus = "Ошибка запуска: ${err.javaClass.simpleName}"
         }
-        refreshTriggers()
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null) return
+        runCatching {
+            handleAccessibilityEvent(event)
+        }.onFailure { err ->
+            lastOverlayStatus = "Сбой события: ${err.javaClass.simpleName}"
+        }
+    }
+
+    private fun handleAccessibilityEvent(event: AccessibilityEvent) {
         val pkg = event.packageName?.toString().orEmpty()
+        val cls = event.className?.toString().orEmpty()
         val appState = TileDeckApp.instance.repository.state.value
 
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
             (appState.automationRules.isNotEmpty() || automationEngine.hasActiveRules())
         ) {
-            automationEngine.onForegroundPackageChanged(this, pkg, appState.automationRules)
+            automationEngine.onForegroundPackageChanged(this, pkg, appState.automationRules, cls)
         }
 
         val settings = appState.coverSettings
@@ -87,7 +100,7 @@ class TileDeckAccessibilityService : AccessibilityService() {
             return
         }
 
-        val activeDisplay = resolveActiveDisplay()
+        val activeDisplay = resolveActiveDisplay() ?: return
         val isCover = isLikelyCoverDisplay(activeDisplay)
         updateDiagnostics(activeDisplay, isCover)
 
@@ -124,84 +137,96 @@ class TileDeckAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {
-        dismissDeckOverlay()
+        runCatching { dismissDeckOverlay() }
     }
 
     override fun onDestroy() {
-        displayManager?.unregisterDisplayListener(displayListener)
+        runCatching { displayManager?.unregisterDisplayListener(displayListener) }
         displayManager = null
-        automationEngine.restoreAndClear(this)
-        dismissDeckOverlay()
-        removeSecondSwipeTrigger()
-        removeEdgeTrigger()
+        runCatching { automationEngine.restoreAndClear(this) }
+        runCatching { dismissDeckOverlay() }
+        runCatching { removeSecondSwipeTrigger() }
+        runCatching { removeEdgeTrigger() }
         if (instance === this) instance = null
         super.onDestroy()
     }
 
     fun refreshTriggers() {
-        val settings = TileDeckApp.instance.repository.state.value.coverSettings
-        if (!settings.enabled) {
-            removeSecondSwipeTrigger()
-            removeEdgeTrigger()
-            return
-        }
-        val activeDisplay = resolveActiveDisplay()
-        val isCover = isLikelyCoverDisplay(activeDisplay)
-        updateDiagnostics(activeDisplay, isCover)
+        runCatching {
+            val settings = TileDeckApp.instance.repository.state.value.coverSettings
+            if (!settings.enabled) {
+                removeSecondSwipeTrigger()
+                removeEdgeTrigger()
+                return
+            }
+            val activeDisplay = resolveActiveDisplay() ?: return
+            val isCover = isLikelyCoverDisplay(activeDisplay)
+            updateDiagnostics(activeDisplay, isCover)
 
-        if (!isCover) {
-            removeSecondSwipeTrigger()
-            removeEdgeTrigger()
-            return
-        }
+            if (!isCover) {
+                removeSecondSwipeTrigger()
+                removeEdgeTrigger()
+                return
+            }
 
-        val wantsEdge = settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_RIGHT ||
-            settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_LEFT ||
-            settings.triggerMode == CoverTriggerMode.BOTH
-        if (wantsEdge) {
-            attachEdgeTrigger(
-                activeDisplay,
-                leftSide = settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_LEFT
-            )
-        } else {
-            removeEdgeTrigger()
+            val wantsEdge = settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_RIGHT ||
+                settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_LEFT ||
+                settings.triggerMode == CoverTriggerMode.BOTH
+            if (wantsEdge) {
+                attachEdgeTrigger(
+                    activeDisplay,
+                    leftSide = settings.triggerMode == CoverTriggerMode.EDGE_SWIPE_LEFT
+                )
+            } else {
+                removeEdgeTrigger()
+            }
+        }.onFailure { err ->
+            lastOverlayStatus = "Ошибка обновления: ${err.javaClass.simpleName}"
         }
     }
 
     fun showDeckOverlay(isCover: Boolean? = null) {
         mainHandler.post {
-            val activeDisplay = resolveActiveDisplay()
-            val coverMode = isCover ?: isLikelyCoverDisplay(activeDisplay)
+            runCatching {
+                val activeDisplay = resolveActiveDisplay() ?: return@runCatching
+                val coverMode = isCover ?: isLikelyCoverDisplay(activeDisplay)
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                runCatching { performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE) }
-            }
-
-            overlayController?.dismiss()
-
-            val candidates = buildWindowTypeCandidates()
-            var lastFailure: Throwable? = null
-            for (winType in candidates) {
-                val displayContext = createOverlayContext(activeDisplay, winType)
-                val wm = displayContext.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-                val controller = DeckOverlayController(
-                    displayContext = displayContext,
-                    windowManager = wm,
-                    displayId = activeDisplay.displayId,
-                    isCoverScreen = coverMode,
-                    windowType = winType,
-                    onDismissed = { overlayController = null }
-                )
-                val res = controller.show()
-                if (res.isSuccess) {
-                    overlayController = controller
-                    lastOverlayStatus = "OK (display #${activeDisplay.displayId}, type=$winType)"
-                    return@post
-                } else {
-                    lastFailure = res.exceptionOrNull()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    runCatching { performGlobalAction(GLOBAL_ACTION_DISMISS_NOTIFICATION_SHADE) }
                 }
+
+                overlayController?.dismiss()
+
+                val candidates = buildWindowTypeCandidates()
+                var lastFailure: Throwable? = null
+                for (winType in candidates) {
+                    val res = runCatching {
+                        val displayContext = createOverlayContext(activeDisplay, winType)
+                        val wm = displayContext.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                            ?: error("WindowManager unavailable")
+                        val controller = DeckOverlayController(
+                            displayContext = displayContext,
+                            windowManager = wm,
+                            displayId = activeDisplay.displayId,
+                            isCoverScreen = coverMode,
+                            windowType = winType,
+                            onDismissed = { overlayController = null }
+                        )
+                        controller.show().getOrThrow()
+                        controller
+                    }
+                    if (res.isSuccess) {
+                        overlayController = res.getOrNull()
+                        lastOverlayStatus = "OK (display #${activeDisplay.displayId}, type=$winType)"
+                        return@runCatching
+                    } else {
+                        lastFailure = res.exceptionOrNull()
+                    }
+                }
+                lastOverlayStatus = "Ошибка: ${lastFailure?.javaClass?.simpleName ?: "unknown"}"
+            }.onFailure { err ->
+                lastOverlayStatus = "Сбой оверлея: ${err.javaClass.simpleName}"
             }
-            lastOverlayStatus = "Ошибка: ${lastFailure?.javaClass?.simpleName ?: "unknown"}"
         }
     }
 
@@ -435,14 +460,18 @@ class TileDeckAccessibilityService : AccessibilityService() {
     ): Pair<View, WindowManager>? {
         var lastErr: Throwable? = null
         for (winType in buildWindowTypeCandidates()) {
-            val ctx = createOverlayContext(display, winType)
-            val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            val view = buildView(ctx)
-            val params = buildParams(ctx, winType)
-            val ok = runCatching { wm.addView(view, params) }
+            val ok = runCatching {
+                val ctx = createOverlayContext(display, winType)
+                val wm = ctx.getSystemService(Context.WINDOW_SERVICE) as? WindowManager
+                    ?: error("WindowManager unavailable")
+                val view = buildView(ctx)
+                val params = buildParams(ctx, winType)
+                wm.addView(view, params)
+                view to wm
+            }
             if (ok.isSuccess) {
                 lastOverlayStatus = "Триггер ОК (display #${display.displayId}, type=$winType)"
-                return view to wm
+                return ok.getOrNull()
             } else {
                 lastErr = ok.exceptionOrNull()
             }
@@ -480,9 +509,10 @@ class TileDeckAccessibilityService : AccessibilityService() {
         }.getOrDefault(this)
     }
 
-    private fun resolveActiveDisplay(): Display {
-        val dm = displayManager ?: (getSystemService(Context.DISPLAY_SERVICE) as DisplayManager)
-        val displays = dm.displays
+    private fun resolveActiveDisplay(): Display? {
+        val dm = displayManager ?: (getSystemService(Context.DISPLAY_SERVICE) as? DisplayManager) ?: return null
+        val displays = runCatching { dm.displays }.getOrNull() ?: return null
+        if (displays.isEmpty()) return null
         val defaultDisplay = displays.firstOrNull { it.displayId == Display.DEFAULT_DISPLAY }
         val onSecondary = displays.firstOrNull {
             it.displayId != Display.DEFAULT_DISPLAY && it.state == Display.STATE_ON
@@ -495,28 +525,32 @@ class TileDeckAccessibilityService : AccessibilityService() {
             it.displayId != Display.DEFAULT_DISPLAY &&
                 (it.state == Display.STATE_DOZE || it.state == Display.STATE_DOZE_SUSPEND)
         }
-        return dozingSecondary ?: defaultDisplay ?: displays.first()
+        return dozingSecondary ?: defaultDisplay ?: displays.firstOrNull()
     }
 
     private fun isLikelyCoverDisplay(display: Display): Boolean {
         if (display.displayId != Display.DEFAULT_DISPLAY) return true
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        display.getRealMetrics(metrics)
-        val longSide = max(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
-        val shortSide = min(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
-        val ratio = longSide.toFloat() / shortSide.toFloat()
-        val density = metrics.density.coerceAtLeast(1f)
-        val longSideDp = longSide / density
-        return ratio < 1.50f && longSideDp < 580f
+        return runCatching {
+            val metrics = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            display.getRealMetrics(metrics)
+            val longSide = max(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
+            val shortSide = min(metrics.widthPixels, metrics.heightPixels).coerceAtLeast(1)
+            val ratio = longSide.toFloat() / shortSide.toFloat()
+            val density = metrics.density.coerceAtLeast(1f)
+            val longSideDp = longSide / density
+            ratio < 1.50f && longSideDp < 580f
+        }.getOrDefault(false)
     }
 
     private fun updateDiagnostics(display: Display, isCover: Boolean) {
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        display.getRealMetrics(metrics)
-        lastDisplaySummary =
-            "Дисплей #${display.displayId} (${metrics.widthPixels}×${metrics.heightPixels}, ${if (isCover) "внешний" else "внутренний"})"
+        runCatching {
+            val metrics = DisplayMetrics()
+            @Suppress("DEPRECATION")
+            display.getRealMetrics(metrics)
+            lastDisplaySummary =
+                "Дисплей #${display.displayId} (${metrics.widthPixels}×${metrics.heightPixels}, ${if (isCover) "внешний" else "внутренний"})"
+        }
     }
 
     private fun isCoverShadeEvent(event: AccessibilityEvent): Boolean {

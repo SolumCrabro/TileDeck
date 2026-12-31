@@ -454,6 +454,12 @@ fun SettingsScreen(
                     Spacer(Modifier.width(4.dp))
                     Text("Добавить правило автоматизации")
                 }
+                Text(
+                    text = "Статус: ${AutomationEngine.lastStatus}",
+                    color = HyperTextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
+                )
             }
         }
 
