@@ -11,7 +11,8 @@ import android.provider.Settings
 import com.solumcrabro.tiledeck.data.AutomationActionType
 import com.solumcrabro.tiledeck.data.AutomationRule
 import com.solumcrabro.tiledeck.data.DnsMode
-import kotlin.math.roundToInt
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 sealed class ActionSnapshot {
     data class Dns(val mode: DnsMode, val hostname: String) : ActionSnapshot()
@@ -21,7 +22,8 @@ sealed class ActionSnapshot {
 }
 
 class AutomationEngine(
-    private val mainHandler: Handler = Handler(Looper.getMainLooper())
+    private val mainHandler: Handler = Handler(Looper.getMainLooper()),
+    private val worker: ExecutorService = Executors.newSingleThreadExecutor()
 ) {
 
     private data class ActiveEntry(
@@ -29,28 +31,54 @@ class AutomationEngine(
         val previousSnapshot: ActionSnapshot
     )
 
+    private val lock = Any()
     private val activeByAction = mutableMapOf<AutomationActionType, ActiveEntry>()
     private val pendingReverts = mutableMapOf<AutomationActionType, Runnable>()
+    private var inGeminiSession = false
+    @Volatile
+    private var workerUsed = false
 
     fun onForegroundPackageChanged(
         context: Context,
         packageName: String,
-        rules: List<AutomationRule>
+        rules: List<AutomationRule>,
+        className: String = ""
     ) {
         if (packageName.isBlank() || isTransientPackage(packageName, context.packageName)) {
             return
         }
+        if (worker.isShutdown) return
 
-        val enabledRules = rules.filter { it.enabled }
-        val matchingByAction = enabledRules
-            .filter { it.appPackage == packageName }
-            .associateBy { it.actionType }
+        val appCtx = context.applicationContext
+        val rulesSnapshot = rules.toList()
+        workerUsed = true
+        runCatching {
+            worker.execute {
+                runCatching {
+                    handleForegroundTransition(appCtx, packageName, className, rulesSnapshot)
+                }.onFailure { err ->
+                    lastStatus = "Ошибка: ${err.javaClass.simpleName}"
+                }
+            }
+        }
+    }
+
+    private fun handleForegroundTransition(
+        appCtx: Context,
+        packageName: String,
+        className: String,
+        rules: List<AutomationRule>
+    ) {
+        val insideGemini = updateGeminiSession(packageName, className)
+        val matchingByAction = selectMatchingRules(rules, packageName, className, insideGemini)
 
         // 1. Activate matching rules (or cancel pending revert if user returned in time)
         matchingByAction.forEach { (actionType, rule) ->
-            pendingReverts.remove(actionType)?.let { mainHandler.removeCallbacks(it) }
+            val existing = synchronized(lock) {
+                pendingReverts.remove(actionType)?.let { mainHandler.removeCallbacks(it) }
+                activeByAction[actionType]
+            }
 
-            val existing = activeByAction[actionType]
             if (existing != null && existing.rule.id == rule.id && existing.rule.targetValue == rule.targetValue) {
                 return@forEach
             }
@@ -58,35 +86,55 @@ class AutomationEngine(
             val baselineSnapshot = if (existing != null && existing.rule.restoreOnExit) {
                 existing.previousSnapshot
             } else {
-                captureSnapshot(context, actionType)
+                captureSnapshot(appCtx, actionType)
             }
-            applyTarget(context, actionType, rule.targetValue)
-            activeByAction[actionType] = ActiveEntry(rule = rule, previousSnapshot = baselineSnapshot)
+            val appliedDesc = applyTarget(appCtx, actionType, rule.targetValue)
+            synchronized(lock) {
+                activeByAction[actionType] = ActiveEntry(rule = rule, previousSnapshot = baselineSnapshot)
+            }
+            lastStatus = "${rule.appLabel} → ${actionType.label}: $appliedDesc"
         }
 
         // 2. Schedule revert for active rules whose app is no longer in foreground
-        val toInspect = activeByAction.entries.toList()
+        val toInspect = synchronized(lock) { activeByAction.entries.toList() }
         toInspect.forEach { (actionType, entry) ->
             if (actionType in matchingByAction) return@forEach
 
             if (!entry.rule.restoreOnExit) {
-                activeByAction.remove(actionType)
+                synchronized(lock) { activeByAction.remove(actionType) }
                 return@forEach
             }
 
-            if (actionType in pendingReverts) {
-                // Already counting down to revert
+            val alreadyPending = synchronized(lock) { actionType in pendingReverts }
+            if (alreadyPending) {
                 return@forEach
             }
 
             val delayMs = entry.rule.revertDelaySeconds.coerceIn(0, 600) * 1000L
-            val appCtx = context.applicationContext
-            val runnable = Runnable {
-                pendingReverts.remove(actionType)
-                val current = activeByAction.remove(actionType) ?: return@Runnable
-                restoreSnapshot(appCtx, actionType, current.previousSnapshot)
+            lateinit var runnable: Runnable
+            runnable = Runnable {
+                if (worker.isShutdown) return@Runnable
+                runCatching {
+                    worker.execute {
+                        runCatching {
+                            val current = synchronized(lock) {
+                                if (pendingReverts[actionType] !== runnable) {
+                                    return@synchronized null
+                                }
+                                pendingReverts.remove(actionType)
+                                activeByAction.remove(actionType)
+                            } ?: return@runCatching
+                            restoreSnapshot(appCtx, actionType, current.previousSnapshot)
+                            lastStatus = "Откат ${actionType.label} (${current.rule.appLabel})"
+                        }.onFailure { err ->
+                            lastStatus = "Ошибка отката: ${err.javaClass.simpleName}"
+                        }
+                    }
+                }
             }
-            pendingReverts[actionType] = runnable
+            synchronized(lock) {
+                pendingReverts[actionType] = runnable
+            }
             if (delayMs == 0L) {
                 mainHandler.post(runnable)
             } else {
@@ -95,26 +143,122 @@ class AutomationEngine(
         }
     }
 
-    fun hasActiveRules(): Boolean = activeByAction.isNotEmpty() || pendingReverts.isNotEmpty()
-
-    fun cancelAllPending() {
-        pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
-        pendingReverts.clear()
-    }
-
-    fun restoreAndClear(context: Context) {
-        cancelAllPending()
-        val appCtx = context.applicationContext
-        val entries = activeByAction.entries.toList()
-        activeByAction.clear()
-        entries.forEach { (actionType, entry) ->
-            if (entry.rule.restoreOnExit) {
-                restoreSnapshot(appCtx, actionType, entry.previousSnapshot)
-            }
+    private fun updateGeminiSession(packageName: String, className: String): Boolean {
+        synchronized(lock) {
+            inGeminiSession = nextGeminiSessionState(inGeminiSession, packageName, className)
+            return inGeminiSession
         }
     }
 
+    fun hasActiveRules(): Boolean = synchronized(lock) {
+        activeByAction.isNotEmpty() || pendingReverts.isNotEmpty()
+    }
+
+    fun cancelAllPending() {
+        synchronized(lock) {
+            pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
+            pendingReverts.clear()
+        }
+    }
+
+    fun restoreAndClear(context: Context) {
+        val appCtx = context.applicationContext
+        cancelAllPending()
+        if (workerUsed && !worker.isShutdown) {
+            runCatching {
+                worker.execute {
+                    val entries = synchronized(lock) {
+                        pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
+                        pendingReverts.clear()
+                        inGeminiSession = false
+                        val copy = activeByAction.entries.toList()
+                        activeByAction.clear()
+                        copy
+                    }
+                    entries.forEach { (actionType, entry) ->
+                        if (entry.rule.restoreOnExit) {
+                            runCatching { restoreSnapshot(appCtx, actionType, entry.previousSnapshot) }
+                        }
+                    }
+                }
+            }
+        } else {
+            synchronized(lock) {
+                inGeminiSession = false
+                activeByAction.clear()
+            }
+        }
+        worker.shutdown()
+    }
+
     companion object {
+        const val GEMINI_STUB_PACKAGE = "com.google.android.apps.bard"
+        const val GOOGLE_APP_PACKAGE = "com.google.android.googlequicksearchbox"
+
+        @Volatile
+        var lastStatus: String = "Ожидание запуска приложения"
+            private set
+
+        fun isGeminiClassName(className: String): Boolean {
+            val lower = className.lowercase()
+            return lower.contains("robin") ||
+                lower.contains("bard") ||
+                lower.contains("gemini")
+        }
+
+        fun isGenericOverlayClass(className: String): Boolean {
+            if (className.isBlank()) return true
+            val lower = className.lowercase()
+            return lower.startsWith("android.widget.") ||
+                lower.startsWith("android.view.") ||
+                lower.startsWith("androidx.") ||
+                lower.contains("dialog") ||
+                lower.contains("sheet") ||
+                lower.contains("popup")
+        }
+
+        fun nextGeminiSessionState(
+            wasInGemini: Boolean,
+            packageName: String,
+            className: String
+        ): Boolean = when (packageName) {
+            GEMINI_STUB_PACKAGE -> true
+            GOOGLE_APP_PACKAGE -> when {
+                isGeminiClassName(className) -> true
+                wasInGemini && isGenericOverlayClass(className) -> true
+                else -> false
+            }
+            else -> false
+        }
+
+        fun matchesAppRule(
+            ruleAppPackage: String,
+            foregroundPackage: String,
+            foregroundClass: String,
+            inGeminiSession: Boolean
+        ): Boolean {
+            if (ruleAppPackage == foregroundPackage) return true
+            if (ruleAppPackage == GEMINI_STUB_PACKAGE && foregroundPackage == GOOGLE_APP_PACKAGE) {
+                return inGeminiSession || isGeminiClassName(foregroundClass)
+            }
+            return false
+        }
+
+        fun selectMatchingRules(
+            rules: List<AutomationRule>,
+            foregroundPackage: String,
+            foregroundClass: String,
+            inGeminiSession: Boolean
+        ): Map<AutomationActionType, AutomationRule> {
+            val geminiSpecific = inGeminiSession || isGeminiClassName(foregroundClass)
+            return rules
+                .filter { it.enabled && matchesAppRule(it.appPackage, foregroundPackage, foregroundClass, inGeminiSession) }
+                .sortedBy { rule ->
+                    if (geminiSpecific && rule.appPackage == GEMINI_STUB_PACKAGE) 1 else 0
+                }
+                .associateBy { it.actionType }
+        }
+
         fun isTransientPackage(pkg: String, ownPackage: String): Boolean {
             val lower = pkg.lowercase()
             return lower == ownPackage.lowercase() ||
@@ -188,17 +332,19 @@ class AutomationEngine(
         }
     }
 
-    private fun applyTarget(context: Context, actionType: AutomationActionType, targetValue: String) {
-        when (actionType) {
+    private fun applyTarget(context: Context, actionType: AutomationActionType, targetValue: String): String {
+        return when (actionType) {
             AutomationActionType.PRIVATE_DNS -> {
-                when {
+                val res = when {
                     targetValue == "off" -> PrivateDnsController.setDns(context, DnsMode.OFF)
                     targetValue == "opportunistic" -> PrivateDnsController.setDns(context, DnsMode.OPPORTUNISTIC)
                     targetValue.startsWith("hostname:") -> {
                         val host = targetValue.removePrefix("hostname:").trim()
                         PrivateDnsController.setDns(context, DnsMode.HOSTNAME, host)
                     }
+                    else -> null
                 }
+                res?.error ?: describeTarget(actionType, targetValue)
             }
             AutomationActionType.AUTO_ROTATE -> {
                 if (Settings.System.canWrite(context)) {
@@ -209,10 +355,14 @@ class AutomationEngine(
                             if (targetValue == "on") 1 else 0
                         )
                     }
+                    describeTarget(actionType, targetValue)
+                } else {
+                    "нет WRITE_SETTINGS"
                 }
             }
             AutomationActionType.SOUND_MODE -> {
-                val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+                val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
+                    ?: return "нет AudioManager"
                 val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
                 val mode = when (targetValue) {
                     "vibrate" -> AudioManager.RINGER_MODE_VIBRATE
@@ -224,15 +374,20 @@ class AutomationEngine(
                     else -> AudioManager.RINGER_MODE_NORMAL
                 }
                 runCatching { audio.ringerMode = mode }
+                describeTarget(actionType, targetValue)
             }
             AutomationActionType.BRIGHTNESS -> {
-                val pct = targetValue.toIntOrNull()?.coerceIn(10, 100) ?: return
+                val pct = targetValue.toIntOrNull()?.coerceIn(10, 100) ?: return "неверное значение"
                 SystemActionExecutor.setBrightness(context, pct / 100f)
+                "$pct%"
             }
             AutomationActionType.WIFI -> {
                 if (ShizukuHelper.hasPermission()) {
                     val cmd = if (targetValue == "on") "svc wifi enable" else "svc wifi disable"
                     ShizukuHelper.runShellCommand(cmd)
+                    describeTarget(actionType, targetValue)
+                } else {
+                    "нет Shizuku"
                 }
             }
             AutomationActionType.BLUETOOTH -> {
@@ -243,6 +398,9 @@ class AutomationEngine(
                         "cmd bluetooth_manager disable"
                     }
                     ShizukuHelper.runShellCommand(cmd)
+                    describeTarget(actionType, targetValue)
+                } else {
+                    "нет Shizuku"
                 }
             }
         }

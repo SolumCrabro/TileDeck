@@ -103,6 +103,59 @@ class TileDeckUnitTest {
         assertEquals("dns.adguard-dns.com", AutomationEngine.describeTarget(AutomationActionType.PRIVATE_DNS, "hostname:dns.adguard-dns.com"))
         assertEquals("30 сек", AutomationEngine.formatDelay(30))
         assertEquals("2 мин", AutomationEngine.formatDelay(120))
+
+        // Gemini launcher stub (bard) hands off UI to Google app (googlequicksearchbox / RobinActivity)
+        val inGeminiAfterStub = AutomationEngine.nextGeminiSessionState(false, AutomationEngine.GEMINI_STUB_PACKAGE, "")
+        assertTrue(inGeminiAfterStub)
+        val inGeminiRobin = AutomationEngine.nextGeminiSessionState(
+            false,
+            AutomationEngine.GOOGLE_APP_PACKAGE,
+            "com.google.android.apps.search.assistant.surfaces.voice.robin.main.MainActivity"
+        )
+        assertTrue(inGeminiRobin)
+        assertTrue(
+            AutomationEngine.matchesAppRule(
+                AutomationEngine.GEMINI_STUB_PACKAGE,
+                AutomationEngine.GOOGLE_APP_PACKAGE,
+                "com.google.android.apps.search.assistant.surfaces.voice.robin.main.MainActivity",
+                inGeminiRobin
+            )
+        )
+        val stillInGeminiDialog = AutomationEngine.nextGeminiSessionState(
+            inGeminiRobin,
+            AutomationEngine.GOOGLE_APP_PACKAGE,
+            "android.widget.FrameLayout"
+        )
+        assertTrue(stillInGeminiDialog)
+        val leftGeminiToChrome = AutomationEngine.nextGeminiSessionState(
+            stillInGeminiDialog,
+            "com.android.chrome",
+            "org.chromium.chrome.browser.ChromeTabbedActivity"
+        )
+        assertTrue(!leftGeminiToChrome)
+
+        // Gemini rule takes precedence over a later Google app rule for the same action
+        val geminiRule = AutomationRule(
+            id = "r_gemini",
+            appPackage = AutomationEngine.GEMINI_STUB_PACKAGE,
+            appLabel = "Gemini",
+            actionType = AutomationActionType.PRIVATE_DNS,
+            targetValue = "hostname:dns.adguard-dns.com"
+        )
+        val googleRule = AutomationRule(
+            id = "r_google",
+            appPackage = AutomationEngine.GOOGLE_APP_PACKAGE,
+            appLabel = "Google",
+            actionType = AutomationActionType.PRIVATE_DNS,
+            targetValue = "opportunistic"
+        )
+        val selected = AutomationEngine.selectMatchingRules(
+            listOf(geminiRule, googleRule),
+            AutomationEngine.GOOGLE_APP_PACKAGE,
+            "com.google.android.apps.search.assistant.surfaces.voice.robin.main.MainActivity",
+            inGeminiSession = true
+        )
+        assertEquals("r_gemini", selected[AutomationActionType.PRIVATE_DNS]?.id)
     }
 
     @Test
