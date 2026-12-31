@@ -35,6 +35,8 @@ class AutomationEngine(
     private val activeByAction = mutableMapOf<AutomationActionType, ActiveEntry>()
     private val pendingReverts = mutableMapOf<AutomationActionType, Runnable>()
     private var inGeminiSession = false
+    @Volatile
+    private var workerUsed = false
 
     fun onForegroundPackageChanged(
         context: Context,
@@ -45,14 +47,18 @@ class AutomationEngine(
         if (packageName.isBlank() || isTransientPackage(packageName, context.packageName)) {
             return
         }
+        if (worker.isShutdown) return
 
         val appCtx = context.applicationContext
         val rulesSnapshot = rules.toList()
-        worker.execute {
-            runCatching {
-                handleForegroundTransition(appCtx, packageName, className, rulesSnapshot)
-            }.onFailure { err ->
-                lastStatus = "Ошибка: ${err.javaClass.simpleName}"
+        workerUsed = true
+        runCatching {
+            worker.execute {
+                runCatching {
+                    handleForegroundTransition(appCtx, packageName, className, rulesSnapshot)
+                }.onFailure { err ->
+                    lastStatus = "Ошибка: ${err.javaClass.simpleName}"
+                }
             }
         }
     }
@@ -107,19 +113,22 @@ class AutomationEngine(
             val delayMs = entry.rule.revertDelaySeconds.coerceIn(0, 600) * 1000L
             lateinit var runnable: Runnable
             runnable = Runnable {
-                worker.execute {
-                    runCatching {
-                        val current = synchronized(lock) {
-                            if (pendingReverts[actionType] !== runnable) {
-                                return@synchronized null
-                            }
-                            pendingReverts.remove(actionType)
-                            activeByAction.remove(actionType)
-                        } ?: return@runCatching
-                        restoreSnapshot(appCtx, actionType, current.previousSnapshot)
-                        lastStatus = "Откат ${actionType.label} (${current.rule.appLabel})"
-                    }.onFailure { err ->
-                        lastStatus = "Ошибка отката: ${err.javaClass.simpleName}"
+                if (worker.isShutdown) return@Runnable
+                runCatching {
+                    worker.execute {
+                        runCatching {
+                            val current = synchronized(lock) {
+                                if (pendingReverts[actionType] !== runnable) {
+                                    return@synchronized null
+                                }
+                                pendingReverts.remove(actionType)
+                                activeByAction.remove(actionType)
+                            } ?: return@runCatching
+                            restoreSnapshot(appCtx, actionType, current.previousSnapshot)
+                            lastStatus = "Откат ${actionType.label} (${current.rule.appLabel})"
+                        }.onFailure { err ->
+                            lastStatus = "Ошибка отката: ${err.javaClass.simpleName}"
+                        }
                     }
                 }
             }
@@ -155,21 +164,31 @@ class AutomationEngine(
     fun restoreAndClear(context: Context) {
         val appCtx = context.applicationContext
         cancelAllPending()
-        worker.execute {
-            val entries = synchronized(lock) {
-                pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
-                pendingReverts.clear()
-                inGeminiSession = false
-                val copy = activeByAction.entries.toList()
-                activeByAction.clear()
-                copy
-            }
-            entries.forEach { (actionType, entry) ->
-                if (entry.rule.restoreOnExit) {
-                    runCatching { restoreSnapshot(appCtx, actionType, entry.previousSnapshot) }
+        if (workerUsed && !worker.isShutdown) {
+            runCatching {
+                worker.execute {
+                    val entries = synchronized(lock) {
+                        pendingReverts.values.forEach { mainHandler.removeCallbacks(it) }
+                        pendingReverts.clear()
+                        inGeminiSession = false
+                        val copy = activeByAction.entries.toList()
+                        activeByAction.clear()
+                        copy
+                    }
+                    entries.forEach { (actionType, entry) ->
+                        if (entry.rule.restoreOnExit) {
+                            runCatching { restoreSnapshot(appCtx, actionType, entry.previousSnapshot) }
+                        }
+                    }
                 }
             }
+        } else {
+            synchronized(lock) {
+                inGeminiSession = false
+                activeByAction.clear()
+            }
         }
+        worker.shutdown()
     }
 
     companion object {
